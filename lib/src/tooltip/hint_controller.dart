@@ -1,8 +1,10 @@
 /// @docImport 'package:flutter/widgets.dart';
 /// @docImport 'hint.dart';
+/// @docImport 'hint_queue.dart';
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 
 /// Drives a [Hint] programmatically.
 ///
@@ -35,7 +37,11 @@ class HintController extends ChangeNotifier {
   HintController();
 
   bool _isShown = false;
-  bool _isAttached = false;
+
+  /// How many mounted hints hold this controller. More than one only within a
+  /// rebuild that replaces a hint: Flutter mounts the new one first.
+  int _attachments = 0;
+  bool _isDisposed = false;
   final ValueNotifier<int> _refreshRequests = ValueNotifier<int>(0);
 
   /// notifyListeners is protected; this lets the package-internal helpers
@@ -56,7 +62,7 @@ class HintController extends ChangeNotifier {
   ///
   /// A `show()` issued while detached is remembered, so calling it in
   /// `initState` before the hint has mounted still works.
-  bool get isAttached => _isAttached;
+  bool get isAttached => _attachments > 0;
 
   /// Opens the hint. A no-op if it is already open.
   void show() {
@@ -95,13 +101,14 @@ class HintController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _refreshRequests.dispose();
     super.dispose();
   }
 
   @override
   String toString() =>
-      'HintController(isShown: $_isShown, isAttached: $_isAttached)';
+      'HintController(isShown: $_isShown, isAttached: $isAttached)';
 }
 
 // -----------------------------------------------------------------------------
@@ -115,23 +122,42 @@ class HintController extends ChangeNotifier {
 
 /// Marks [controller] as driven by a mounted hint.
 void attachHintController(HintController controller) {
-  assert(
-    !controller._isAttached,
-    'This HintController is already attached to a mounted Hint. A controller '
-    'drives exactly one hint; give the second hint its own controller.',
-  );
-  controller._isAttached = true;
+  controller._attachments++;
+  if (controller._attachments > 1) {
+    // Checked once the frame has settled, when a replaced hint is gone.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      assert(
+        controller._attachments < 2,
+        'This HintController is already attached to a mounted Hint. A '
+        'controller drives exactly one hint; give the second hint its own '
+        'controller.',
+      );
+    });
+  }
 }
 
 /// Undoes [attachHintController].
-void detachHintController(HintController controller) {
-  controller._isAttached = false;
+///
+/// A controller left without a hint has nothing open, whatever it last said:
+/// staying "shown" would strand a [HintQueue] waiting for a bubble to close
+/// that is already gone. It is told after the frame, because hints detach
+/// while the tree is locked — and not at all if another hint took it over.
+void detachHintController(HintController controller, {required bool wasShown}) {
+  controller._attachments--;
+  if (!wasShown) {
+    return;
+  }
+  SchedulerBinding.instance.addPostFrameCallback((_) {
+    if (!controller.isAttached) {
+      syncHintController(controller, shown: false);
+    }
+  });
 }
 
 /// Records a show or hide that the hint itself initiated, without bouncing the
 /// call back into the hint.
 void syncHintController(HintController controller, {required bool shown}) {
-  if (controller._isShown == shown) {
+  if (controller._isDisposed || controller._isShown == shown) {
     return;
   }
   controller._isShown = shown;

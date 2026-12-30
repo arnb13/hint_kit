@@ -44,6 +44,52 @@ class MeasureSize extends SingleChildRenderObjectWidget {
   }
 }
 
+/// Lays [child] out without painting it while [hidden] is true.
+///
+/// A bubble has to be laid out before it can be placed, and must not be seen
+/// until it has been. The entry animation usually hides that frame by still
+/// being at zero, but not when the user has asked for reduced motion.
+class HideUntilPlaced extends SingleChildRenderObjectWidget {
+  /// Creates a widget that paints [child] only when not [hidden].
+  const HideUntilPlaced({
+    required this.hidden,
+    required Widget super.child,
+    super.key,
+  });
+
+  /// Whether the child is currently kept off screen.
+  final bool hidden;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderHideUntilPlaced(hidden);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderHideUntilPlaced).hidden = hidden;
+  }
+}
+
+class _RenderHideUntilPlaced extends RenderProxyBox {
+  _RenderHideUntilPlaced(this._hidden);
+
+  bool _hidden;
+  set hidden(bool value) {
+    if (_hidden == value) {
+      return;
+    }
+    _hidden = value;
+    markNeedsPaint();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (!_hidden) {
+      super.paint(context, offset);
+    }
+  }
+}
+
 /// The render object behind [MeasureSize]: a proxy box that reports its size
 /// after each layout that changes it.
 class RenderMeasureSize extends RenderProxyBox {

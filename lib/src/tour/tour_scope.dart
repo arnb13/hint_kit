@@ -5,10 +5,12 @@ library;
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme/hint_theme.dart';
+import '../tooltip/anchored_bubble.dart';
 import 'tour_controller.dart';
 import 'tour_labels.dart';
 import 'tour_storage.dart';
@@ -189,14 +191,28 @@ class TourScopeState extends State<TourScope> {
       <String, SplayTreeSet<int>>{};
 
   /// Currently mounted targets, per tour and order.
-  final Map<String, Map<int, VoidCallback>> _mounted =
-      <String, Map<int, VoidCallback>>{};
+  ///
+  /// A list, because one rebuild can briefly put two targets at one order:
+  /// Flutter mounts a replacement before it disposes what it replaces, and two
+  /// steps swapping orders update one after the other. The newest claim wins.
+  final Map<String, Map<int, List<VoidCallback>>> _mounted =
+      <String, Map<int, List<VoidCallback>>>{};
 
   /// Orders whose targets have opted out with `enabled: false`.
   final Map<String, Set<int>> _disabledOrders = <String, Set<int>>{};
 
   /// Counts down while the active step has no target to draw itself.
   Timer? _unavailableTimer;
+
+  /// The step [_unavailableTimer] is counting down for.
+  (String, int)? _unavailableStep;
+
+  /// The order of the step on screen, or null while no target has claimed it.
+  ///
+  /// The controller counts positions, and a position means a different step
+  /// once an earlier one opts out. This is what lets the tour stay on the step
+  /// the user is looking at.
+  int? _activeOrder;
 
   /// The controller this scope drives.
   TourController get controller => _controller;
@@ -249,15 +265,23 @@ class TourScopeState extends State<TourScope> {
       _controller =
           widget.controller ?? TourController(storage: widget.storage);
       _bind(_controller);
+      _activeOrder = null;
+      _reconcileAfterFrame();
+    } else if (!mapEquals(oldWidget.tourLengths, widget.tourLengths)) {
+      _reconcileAfterFrame();
+    }
+    if (oldWidget.stepTimeout != widget.stepTimeout) {
+      _unavailableStep = null;
+      _watchForUnavailableStep();
     }
   }
 
   void _bind(TourController controller) {
     bindTourStepCounter(controller, stepCount);
     controller.addListener(_onTourChanged);
-    if (widget.enableKeyboardShortcuts) {
-      HardwareKeyboard.instance.addHandler(_onKeyEvent);
-    }
+    // Always installed: the handler checks enableKeyboardShortcuts itself, so
+    // the setting can be changed at any time.
+    HardwareKeyboard.instance.addHandler(_onKeyEvent);
   }
 
   void _unbind(TourController controller) {
@@ -267,16 +291,55 @@ class TourScopeState extends State<TourScope> {
   }
 
   void _onTourChanged() {
-    if (!_controller.isRunning) {
+    final String? tour = _controller.activeTour;
+    if (tour == null) {
       clearSpotlight();
     }
+    _activeOrder = tour == null ? null : orderAt(tour, _controller.index);
     _watchForUnavailableStep();
-    // Every mounted target re-evaluates whether it is the active step.
-    for (final Map<int, VoidCallback> targets in _mounted.values) {
-      for (final VoidCallback notify in List<VoidCallback>.of(targets.values)) {
-        notify();
-      }
+    // Every mounted target re-evaluates whether it is the active step. Copied
+    // first: a target may register or leave as a result of being told.
+    final List<VoidCallback> targets = <VoidCallback>[
+      for (final Map<int, List<VoidCallback>> orders in _mounted.values)
+        for (final List<VoidCallback> claims in orders.values)
+          if (claims.isNotEmpty) claims.last,
+    ];
+    for (final VoidCallback notify in targets) {
+      notify();
     }
+  }
+
+  /// Brings the controller and every target up to date with the registry,
+  /// once this frame is done.
+  ///
+  /// Targets come, go and opt out from didChangeDependencies and
+  /// didUpdateWidget, both of which run during build. Telling anyone then
+  /// would mark widgets dirty mid-build and open an OverlayPortal from inside
+  /// one — both of which assert — and activating a step would scroll to a
+  /// target that has not been laid out.
+  void _reconcileAfterFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final String? tour = _controller.activeTour;
+      if (tour != null) {
+        final int index = _controller.index;
+        final int? order = _activeOrder;
+        final int position = order == null
+            ? -1
+            : _seenOrders[tour]?.toList().indexOf(order) ?? -1;
+        updateTourSteps(
+          _controller,
+          length: stepCount(tour),
+          // Only ever moved down, by an earlier step going away. When one
+          // appears instead the tour stays at its position, and so shows it:
+          // that is a step the user was owed and has not seen.
+          index: position >= 0 && position < index ? position : index,
+        );
+      }
+      _onTourChanged();
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -288,31 +351,21 @@ class TourScopeState extends State<TourScope> {
   /// [onTourChanged] is invoked whenever the active step may have changed.
   /// Called by a [HintTarget] when it mounts.
   void registerTarget(String tour, int order, VoidCallback onTourChanged) {
-    final Map<int, VoidCallback> targets =
-        _mounted.putIfAbsent(tour, () => <int, VoidCallback>{});
-    assert(
-      !targets.containsKey(order),
-      'Two HintTargets are mounted for tour "$tour" at order $order. Orders '
-      'identify steps, so they must be unique within a tour.',
-    );
-    targets[order] = onTourChanged;
+    final List<VoidCallback> claims = _mounted
+        .putIfAbsent(tour, () => <int, List<VoidCallback>>{})
+        .putIfAbsent(order, () => <VoidCallback>[]);
+    claims.add(onTourChanged);
     _disabledOrders[tour]?.remove(order);
-    final SplayTreeSet<int> seen =
-        _seenOrders.putIfAbsent(tour, SplayTreeSet<int>.new);
-    final bool isNew = seen.add(order);
-    // As in disableTarget, this runs from didChangeDependencies, during build.
-    // Notifying the controller now would mark its dependents dirty mid-build,
-    // and activating the step now would scroll to a target that has not been
-    // laid out — Scrollable.ensureVisible needs its render object.
+    _seenOrders.putIfAbsent(tour, SplayTreeSet<int>.new).add(order);
+    // Also how a target that mounts after its step became active catches up.
+    _reconcileAfterFrame();
+    // Checked once the frame has settled, when a replaced target is gone.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !identical(_mounted[tour]?[order], onTourChanged)) {
-        return;
-      }
-      if (isNew && _controller.activeTour == tour) {
-        updateTourLength(_controller, stepCount(tour));
-      }
-      // A target that mounts after its step became active must catch up.
-      onTourChanged();
+      assert(
+        !mounted || claims.length < 2,
+        'Two HintTargets are mounted for tour "$tour" at order $order. Orders '
+        'identify steps, so they must be unique within a tour.',
+      );
     });
     _watchForUnavailableStep();
   }
@@ -324,23 +377,15 @@ class TourScopeState extends State<TourScope> {
   /// matters: an unmounted step is one the tour should *wait* for, and an
   /// opted-out one is a step this user does not get at all.
   void disableTarget(String tour, int order) {
-    _mounted[tour]?.remove(order);
-    _seenOrders[tour]?.remove(order);
-    _disabledOrders.putIfAbsent(tour, () => <int>{}).add(order);
-    if (_controller.activeTour != tour) {
+    if (_mounted[tour]?[order]?.isNotEmpty ?? false) {
+      // An enabled target holds this order, so the step does apply.
       return;
     }
-    // Targets register and opt out from didChangeDependencies, which runs
-    // during build. Telling the other steps now would mark them dirty
-    // mid-build and open an OverlayPortal from inside a build — both of which
-    // assert. The work is the same, one frame later.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _controller.activeTour != tour) {
-        return;
-      }
-      updateTourLength(_controller, stepCount(tour));
-      _onTourChanged();
-    });
+    _seenOrders[tour]?.remove(order);
+    _disabledOrders.putIfAbsent(tour, () => <int>{}).add(order);
+    if (_controller.activeTour == tour) {
+      _reconcileAfterFrame();
+    }
   }
 
   /// Deregisters a target, called when a [HintTarget] is disposed.
@@ -348,9 +393,34 @@ class TourScopeState extends State<TourScope> {
   /// The order stays in the "seen" set on purpose: a step that scrolled out of
   /// a lazy list, or whose route was pushed over, has not stopped existing.
   /// Use [disableTarget] for a step that genuinely does not apply.
-  void deregisterTarget(String tour, int order) {
-    _mounted[tour]?.remove(order);
+  ///
+  /// [onTourChanged] is what the target registered with, so that a target
+  /// leaving an order cannot take away one that has since claimed it. Without
+  /// it, every target at that order is deregistered.
+  void deregisterTarget(String tour, int order, [VoidCallback? onTourChanged]) {
+    final List<VoidCallback>? claims = _mounted[tour]?[order];
+    if (onTourChanged == null) {
+      claims?.clear();
+    } else {
+      claims?.remove(onTourChanged);
+    }
     _watchForUnavailableStep();
+  }
+
+  /// Forgets that [order] was ever a step of [tour].
+  ///
+  /// Called when a mounted [HintTarget] is rebuilt with another tour or order:
+  /// unlike one that unmounted, its old position really has stopped existing.
+  /// Does nothing while another target holds that order.
+  void forgetTarget(String tour, int order) {
+    if (_mounted[tour]?[order]?.isNotEmpty ?? false) {
+      return;
+    }
+    _seenOrders[tour]?.remove(order);
+    _disabledOrders[tour]?.remove(order);
+    if (_controller.activeTour == tour) {
+      _reconcileAfterFrame();
+    }
   }
 
   /// How many steps [tour] has.
@@ -397,7 +467,7 @@ class TourScopeState extends State<TourScope> {
       return true;
     }
     final int? order = orderAt(tour, _controller.index);
-    return order != null && (_mounted[tour]?.containsKey(order) ?? false);
+    return order != null && (_mounted[tour]?[order]?.isNotEmpty ?? false);
   }
 
   /// Starts, restarts or cancels the countdown on an undrawable step.
@@ -407,16 +477,20 @@ class TourScopeState extends State<TourScope> {
     if (timeout == null || tour == null || _activeStepIsDrawable) {
       _unavailableTimer?.cancel();
       _unavailableTimer = null;
+      _unavailableStep = null;
       return;
     }
-    if (_unavailableTimer != null) {
+    final int index = _controller.index;
+    if (_unavailableStep == (tour, index)) {
       // Already counting down for this step; restarting it on every rebuild
       // would mean it never fires.
       return;
     }
-    final int index = _controller.index;
+    _unavailableTimer?.cancel();
+    _unavailableStep = (tour, index);
     _unavailableTimer = Timer(timeout, () {
       _unavailableTimer = null;
+      _unavailableStep = null;
       if (!mounted ||
           _controller.activeTour != tour ||
           _controller.index != index ||
@@ -437,7 +511,14 @@ class TourScopeState extends State<TourScope> {
   bool _onKeyEvent(KeyEvent event) {
     if (!widget.enableKeyboardShortcuts ||
         !_controller.isRunning ||
-        event is! KeyDownEvent) {
+        event is! KeyDownEvent ||
+        // Nothing is on screen: the tour is waiting for a step on another
+        // route, and the keys belong to whatever the user is doing there.
+        !_activeStepIsDrawable) {
+      return false;
+    }
+    if (event.logicalKey != LogicalKeyboardKey.escape &&
+        _focusWantsKey(event.logicalKey)) {
       return false;
     }
     switch (event.logicalKey) {
@@ -456,6 +537,27 @@ class TourScopeState extends State<TourScope> {
         return false;
     }
     return true;
+  }
+
+  /// Whether the focused widget has a better claim to [key] than the tour.
+  ///
+  /// A text field wants all of them. A control inside the step card wants the
+  /// two that press it, or Enter on a focused "Skip" would mean "Next".
+  bool _focusWantsKey(LogicalKeyboardKey key) {
+    final FocusNode? node = FocusManager.instance.primaryFocus;
+    final BuildContext? context = node?.context;
+    if (node == null || node is FocusScopeNode || context == null) {
+      return false;
+    }
+    if (context.widget is EditableText ||
+        context.findAncestorWidgetOfExactType<EditableText>() != null) {
+      return true;
+    }
+    final bool presses = key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
+        key == LogicalKeyboardKey.space;
+    return presses &&
+        context.findAncestorWidgetOfExactType<AnchoredHintBubble>() != null;
   }
 
   @override

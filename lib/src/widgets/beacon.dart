@@ -142,6 +142,13 @@ class _BeaconState extends State<Beacon> with SingleTickerProviderStateMixin {
   /// Pulses still to run, or null for "forever".
   int? _pulsesLeft;
 
+  /// Whether the pulse was last told to run.
+  ///
+  /// Dependencies change for reasons that have nothing to do with the pulse —
+  /// a theme switch, a rotation — and a beacon that has finished its
+  /// [Beacon.pulseCount] must not start over because of them.
+  bool _wantsPulse = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -154,9 +161,13 @@ class _BeaconState extends State<Beacon> with SingleTickerProviderStateMixin {
     if (oldWidget.period != widget.period) {
       _pulse.duration = widget.period;
     }
-    if (oldWidget.autoStart != widget.autoStart) {
-      _syncPulse();
+    if (oldWidget.pulseCount != widget.pulseCount ||
+        (oldWidget.period != widget.period && _pulse.isAnimating)) {
+      // A running animation keeps the pace and the count it was started with.
+      _pulse.stop();
+      _wantsPulse = false;
     }
+    _syncPulse();
   }
 
   /// Runs or stops the pulse to match the widget and the accessibility
@@ -164,11 +175,14 @@ class _BeaconState extends State<Beacon> with SingleTickerProviderStateMixin {
   void _syncPulse() {
     final bool reduceMotion =
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (widget.autoStart && !reduceMotion) {
-      if (!_pulse.isAnimating) {
-        _pulsesLeft = widget.pulseCount;
-        _runPulse();
-      }
+    final bool wantsPulse = widget.autoStart && !reduceMotion;
+    if (wantsPulse == _wantsPulse) {
+      return;
+    }
+    _wantsPulse = wantsPulse;
+    if (wantsPulse) {
+      _pulsesLeft = widget.pulseCount;
+      _runPulse();
     } else {
       _pulsesLeft = null;
       _pulse

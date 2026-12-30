@@ -149,34 +149,16 @@ class Spotlight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget scrim = _SpotlightHitTestBlocker(
-      holeRect: holeRect,
-      shape: shape,
-      borderRadius: borderRadius,
-      passthrough: passthrough,
-      child: CustomPaint(
-        painter: _ScrimPainter(
-          holeRect: holeRect,
-          shape: shape,
-          borderRadius: borderRadius,
-          color: color,
-          pulse: pulse,
-        ),
-        child: const SizedBox.expand(),
+    Widget scrim = CustomPaint(
+      painter: _ScrimPainter(
+        holeRect: holeRect,
+        shape: shape,
+        borderRadius: borderRadius,
+        color: color,
+        pulse: pulse,
       ),
+      child: const SizedBox.expand(),
     );
-
-    if (onTapOutside != null) {
-      scrim = Listener(
-        behavior: HitTestBehavior.translucent,
-        onPointerDown: (PointerDownEvent event) {
-          if (!_holeContains(event.localPosition)) {
-            onTapOutside?.call();
-          }
-        },
-        child: scrim,
-      );
-    }
 
     if (blur > 0) {
       // The filter has to be clipped to the scrim path, or the target would be
@@ -191,6 +173,28 @@ class Spotlight extends StatelessWidget {
           filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
           child: scrim,
         ),
+      );
+    }
+
+    // Outside the clip: a clip also cuts the hole out of hit testing, which
+    // would let taps through to the target of a step that is not passthrough.
+    scrim = _SpotlightHitTestBlocker(
+      holeRect: holeRect,
+      shape: shape,
+      borderRadius: borderRadius,
+      passthrough: passthrough,
+      child: scrim,
+    );
+
+    if (onTapOutside != null) {
+      scrim = Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (PointerDownEvent event) {
+          if (!_holeContains(event.localPosition)) {
+            onTapOutside?.call();
+          }
+        },
+        child: scrim,
       );
     }
     return scrim;
