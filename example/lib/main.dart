@@ -171,21 +171,21 @@ class _ExampleAppState extends State<ExampleApp> with WidgetsBindingObserver {
   /// the fields set beside it win over that design. The caret is set only when
   /// the toggle is on, so an unset caret is left for the preset to decide.
   ThemeData _theme(Brightness brightness) => ThemeData(
-        brightness: brightness,
-        colorSchemeSeed: const Color(0xFF3F51B5),
-        extensions: <ThemeExtension<dynamic>>[
-          HintThemeData(
-            preset: _preset,
-            // Swaps in the contrast design when the platform asks for it. The
-            // toggle below fakes the platform flag so it can be seen here.
-            followHighContrast: true,
-            // The tour dim: a colour and, independently, how opaque it is.
-            scrimColor: _scrimTint,
-            scrimOpacity: _scrimOpacity,
-            arrowShape: _curvedArrows ? HintArrowShape.curved : null,
-            // A curved caret needs some size before the curve reads at all.
-            arrowSize: _curvedArrows ? const Size(24, 13) : null,
-          ),
-        ],
-      );
+    brightness: brightness,
+    colorSchemeSeed: const Color(0xFF3F51B5),
+    extensions: <ThemeExtension<dynamic>>[
+      HintThemeData(
+        preset: _preset,
+        // Swaps in the contrast design when the platform asks for it. The
+        // toggle below fakes the platform flag so it can be seen here.
+        followHighContrast: true,
+        // The tour dim: a colour and, independently, how opaque it is.
+        scrimColor: _scrimTint,
+        scrimOpacity: _scrimOpacity,
+        arrowShape: _curvedArrows ? HintArrowShape.curved : null,
+        // A curved caret needs some size before the curve reads at all.
+        arrowSize: _curvedArrows ? const Size(24, 13) : null,
+      ),
+    ],
+  );
 }

@@ -52,14 +52,12 @@ Future<TestGesture> hoverOver(WidgetTester tester, Finder finder) async {
 
 void main() {
   group('triggers', () {
-    testWidgets('long press shows and a second long press hides',
-        (WidgetTester tester) async {
+    testWidgets('long press shows and a second long press hides', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
-        const Hint(
-          message: 'Check in here',
-          child: Text('target'),
-        ),
+        const Hint(message: 'Check in here', child: Text('target')),
       );
       expect(find.text('Check in here'), findsNothing);
 
@@ -70,8 +68,9 @@ void main() {
       expect(find.text('Check in here'), findsNothing);
     });
 
-    testWidgets('a tap does not show a long-press hint',
-        (WidgetTester tester) async {
+    testWidgets('a tap does not show a long-press hint', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         const Hint(
@@ -85,8 +84,9 @@ void main() {
       expect(find.text('Check in here'), findsNothing);
     });
 
-    testWidgets('moving the finger past the slop cancels the long press',
-        (WidgetTester tester) async {
+    testWidgets('moving the finger past the slop cancels the long press', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         const Hint(
@@ -158,8 +158,9 @@ void main() {
       expect(find.text('Check in here'), findsOneWidget);
     });
 
-    testWidgets('leaving before waitDuration elapses shows nothing',
-        (WidgetTester tester) async {
+    testWidgets('leaving before waitDuration elapses shows nothing', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         const Hint(
@@ -197,8 +198,9 @@ void main() {
       expect(find.text('Check in here'), findsNothing);
     });
 
-    testWidgets('onAppear shows without any interaction',
-        (WidgetTester tester) async {
+    testWidgets('onAppear shows without any interaction', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         const Hint(
@@ -228,8 +230,9 @@ void main() {
   });
 
   group('disabled and non-interactive children', () {
-    testWidgets('shows on ElevatedButton(onPressed: null)',
-        (WidgetTester tester) async {
+    testWidgets('shows on ElevatedButton(onPressed: null)', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         const Hint(
@@ -244,14 +247,12 @@ void main() {
       );
 
       await longPress(tester, find.text('Check in'));
-      expect(
-        find.text('You need an active shift to check in'),
-        findsOneWidget,
-      );
+      expect(find.text('You need an active shift to check in'), findsOneWidget);
     });
 
-    testWidgets('does not steal the tap from an enabled child',
-        (WidgetTester tester) async {
+    testWidgets('does not steal the tap from an enabled child', (
+      WidgetTester tester,
+    ) async {
       int taps = 0;
       await pumpApp(
         tester,
@@ -270,8 +271,9 @@ void main() {
       expect(find.text('Check in here'), findsNothing);
     });
 
-    testWidgets('a long press on an enabled child still opens the hint',
-        (WidgetTester tester) async {
+    testWidgets('a long press on an enabled child still opens the hint', (
+      WidgetTester tester,
+    ) async {
       int taps = 0;
       await pumpApp(
         tester,
@@ -292,8 +294,9 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('shows on an IgnorePointer *inside* the hint',
-        (WidgetTester tester) async {
+    testWidgets('shows on an IgnorePointer *inside* the hint', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         const Hint(
@@ -307,8 +310,9 @@ void main() {
       expect(find.text('Check in here'), findsOneWidget);
     });
 
-    testWidgets('cannot show under an ancestor IgnorePointer — documented',
-        (WidgetTester tester) async {
+    testWidgets('cannot show under an ancestor IgnorePointer — documented', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         const IgnorePointer(
@@ -326,8 +330,9 @@ void main() {
       );
     });
 
-    testWidgets('absorbChildInput covers a child that does not hit-test',
-        (WidgetTester tester) async {
+    testWidgets('absorbChildInput covers a child that does not hit-test', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         const Hint(
@@ -342,8 +347,9 @@ void main() {
   });
 
   group('controller', () {
-    testWidgets('show, hide and toggle drive the bubble',
-        (WidgetTester tester) async {
+    testWidgets('show, hide and toggle drive the bubble', (
+      WidgetTester tester,
+    ) async {
       final HintController controller = HintController();
       addTearDown(controller.dispose);
       await pumpApp(
@@ -370,8 +376,9 @@ void main() {
       expect(find.text('Check in here'), findsOneWidget);
     });
 
-    testWidgets('reports a dismissal it did not initiate',
-        (WidgetTester tester) async {
+    testWidgets('reports a dismissal it did not initiate', (
+      WidgetTester tester,
+    ) async {
       final HintController controller = HintController();
       addTearDown(controller.dispose);
       await pumpApp(
@@ -411,8 +418,9 @@ void main() {
       expect(controller.isAttached, isFalse);
     });
 
-    testWidgets('refresh re-measures without closing',
-        (WidgetTester tester) async {
+    testWidgets('refresh re-measures without closing', (
+      WidgetTester tester,
+    ) async {
       final HintController controller = HintController();
       addTearDown(controller.dispose);
       await pumpApp(
@@ -432,8 +440,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('can be handed to a second hint once the first is gone',
-        (WidgetTester tester) async {
+    testWidgets('can be handed to a second hint once the first is gone', (
+      WidgetTester tester,
+    ) async {
       // Mounting two hints on one controller asserts (see HintController); the
       // guard must not fire on the legitimate case of reusing a controller
       // after the first hint has been disposed.
@@ -459,8 +468,9 @@ void main() {
   });
 
   group('dismissal', () {
-    testWidgets('a tap outside dismisses by default',
-        (WidgetTester tester) async {
+    testWidgets('a tap outside dismisses by default', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         const Hint(
@@ -478,8 +488,9 @@ void main() {
       expect(find.text('Check in here'), findsNothing);
     });
 
-    testWidgets('dismissOnTapOutside: false keeps it open',
-        (WidgetTester tester) async {
+    testWidgets('dismissOnTapOutside: false keeps it open', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         const Hint(
@@ -496,8 +507,9 @@ void main() {
       expect(find.text('Check in here'), findsOneWidget);
     });
 
-    testWidgets('a transparent barrier lets the tap through to the app',
-        (WidgetTester tester) async {
+    testWidgets('a transparent barrier lets the tap through to the app', (
+      WidgetTester tester,
+    ) async {
       int outsideTaps = 0;
       await pumpApp(
         tester,
@@ -524,8 +536,9 @@ void main() {
       expect(find.text('Check in here'), findsNothing);
     });
 
-    testWidgets('a coloured barrier is modal and absorbs the tap',
-        (WidgetTester tester) async {
+    testWidgets('a coloured barrier is modal and absorbs the tap', (
+      WidgetTester tester,
+    ) async {
       int outsideTaps = 0;
       await pumpApp(
         tester,
@@ -586,8 +599,9 @@ void main() {
       expect(find.text('Check in here'), findsNothing);
     });
 
-    testWidgets('showDuration is ignored under accessible navigation',
-        (WidgetTester tester) async {
+    testWidgets('showDuration is ignored under accessible navigation', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         const Hint(
@@ -611,8 +625,9 @@ void main() {
       );
     });
 
-    testWidgets('popping the route takes the bubble with it',
-        (WidgetTester tester) async {
+    testWidgets('popping the route takes the bubble with it', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Builder(
@@ -683,8 +698,9 @@ void main() {
       expect(find.text('first'), findsNothing);
     });
 
-    testWidgets('a non-exclusive hint survives another opening',
-        (WidgetTester tester) async {
+    testWidgets('a non-exclusive hint survives another opening', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         const Column(
@@ -717,8 +733,9 @@ void main() {
   });
 
   group('placement in a real tree', () {
-    testWidgets('a target at the top gets a bubble below it',
-        (WidgetTester tester) async {
+    testWidgets('a target at the top gets a bubble below it', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -740,8 +757,9 @@ void main() {
       );
     });
 
-    testWidgets('a target at the bottom gets a bubble above it',
-        (WidgetTester tester) async {
+    testWidgets('a target at the bottom gets a bubble above it', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -763,8 +781,9 @@ void main() {
       );
     });
 
-    testWidgets('the bubble stays on screen for a corner target',
-        (WidgetTester tester) async {
+    testWidgets('the bubble stays on screen for a corner target', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -788,8 +807,9 @@ void main() {
       expect(bubble.right, lessThanOrEqualTo(800));
     });
 
-    testWidgets('the bubble follows the target through a scroll',
-        (WidgetTester tester) async {
+    testWidgets('the bubble follows the target through a scroll', (
+      WidgetTester tester,
+    ) async {
       final ScrollController scroll = ScrollController();
       addTearDown(scroll.dispose);
       await tester.pumpWidget(
@@ -812,20 +832,23 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final double before = tester.getCenter(find.text('target')).dy -
+      final double before =
+          tester.getCenter(find.text('target')).dy -
           tester.getCenter(find.text('follow me')).dy;
 
       scroll.jumpTo(150);
       await tester.pumpAndSettle();
-      final double after = tester.getCenter(find.text('target')).dy -
+      final double after =
+          tester.getCenter(find.text('target')).dy -
           tester.getCenter(find.text('follow me')).dy;
       expect(after, closeTo(before, 1));
     });
   });
 
   group('content', () {
-    testWidgets('contentBuilder renders arbitrary widgets',
-        (WidgetTester tester) async {
+    testWidgets('contentBuilder renders arbitrary widgets', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         Hint(
@@ -842,8 +865,9 @@ void main() {
       expect(find.byIcon(Icons.info), findsOneWidget);
     });
 
-    testWidgets('an interactive bubble can be tapped',
-        (WidgetTester tester) async {
+    testWidgets('an interactive bubble can be tapped', (
+      WidgetTester tester,
+    ) async {
       int pressed = 0;
       await pumpApp(
         tester,
@@ -864,8 +888,9 @@ void main() {
       expect(pressed, 1);
     });
 
-    testWidgets('a non-interactive bubble ignores pointers',
-        (WidgetTester tester) async {
+    testWidgets('a non-interactive bubble ignores pointers', (
+      WidgetTester tester,
+    ) async {
       int pressed = 0;
       await pumpApp(
         tester,
@@ -885,8 +910,9 @@ void main() {
       expect(pressed, 0);
     });
 
-    testWidgets('asserts when given both a message and a contentBuilder',
-        (WidgetTester tester) async {
+    testWidgets('asserts when given both a message and a contentBuilder', (
+      WidgetTester tester,
+    ) async {
       expect(
         () => Hint(
           message: 'a',
@@ -899,8 +925,9 @@ void main() {
   });
 
   group('callbacks', () {
-    testWidgets('onShow and onDismiss fire exactly once each',
-        (WidgetTester tester) async {
+    testWidgets('onShow and onDismiss fire exactly once each', (
+      WidgetTester tester,
+    ) async {
       int shows = 0;
       int dismisses = 0;
       await pumpApp(
@@ -926,8 +953,9 @@ void main() {
   });
 
   group('lifecycle', () {
-    testWidgets('a hint that never opened disposes cleanly',
-        (WidgetTester tester) async {
+    testWidgets('a hint that never opened disposes cleanly', (
+      WidgetTester tester,
+    ) async {
       // GitHub issue #1. Before Flutter 3.47 this threw: the lazily created
       // controller was first read in dispose, and creating a ticker on a
       // deactivated element asserts. Newer frameworks tolerate it, so this
@@ -941,15 +969,13 @@ void main() {
   });
 
   group('accessibility', () {
-    testWidgets('the target carries a semantic tooltip',
-        (WidgetTester tester) async {
+    testWidgets('the target carries a semantic tooltip', (
+      WidgetTester tester,
+    ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pumpApp(
         tester,
-        const Hint(
-          message: 'You need an active shift',
-          child: Text('target'),
-        ),
+        const Hint(message: 'You need an active shift', child: Text('target')),
       );
       expect(
         tester.getSemantics(find.text('target')),
@@ -962,8 +988,9 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('excludeFromSemantics drops the tooltip',
-        (WidgetTester tester) async {
+    testWidgets('excludeFromSemantics drops the tooltip', (
+      WidgetTester tester,
+    ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pumpApp(
         tester,
@@ -973,15 +1000,13 @@ void main() {
           child: Text('target'),
         ),
       );
-      expect(
-        tester.getSemantics(find.text('target')).tooltip,
-        isEmpty,
-      );
+      expect(tester.getSemantics(find.text('target')).tooltip, isEmpty);
       handle.dispose();
     });
 
-    testWidgets('the open bubble is a live region reading title and message',
-        (WidgetTester tester) async {
+    testWidgets('the open bubble is a live region reading title and message', (
+      WidgetTester tester,
+    ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pumpApp(
         tester,
@@ -1003,8 +1028,9 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('semanticsLabel replaces the text the bubble reads out',
-        (WidgetTester tester) async {
+    testWidgets('semanticsLabel replaces the text the bubble reads out', (
+      WidgetTester tester,
+    ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pumpApp(
         tester,
@@ -1027,8 +1053,9 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('excludeFromSemantics leaves the bubble a plain text node',
-        (WidgetTester tester) async {
+    testWidgets('excludeFromSemantics leaves the bubble a plain text node', (
+      WidgetTester tester,
+    ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pumpApp(
         tester,
@@ -1050,8 +1077,9 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('rich content keeps its own semantics and says nothing',
-        (WidgetTester tester) async {
+    testWidgets('rich content keeps its own semantics and says nothing', (
+      WidgetTester tester,
+    ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pumpApp(
         tester,
@@ -1070,8 +1098,9 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('rich content is announced when semanticsLabel is given',
-        (WidgetTester tester) async {
+    testWidgets('rich content is announced when semanticsLabel is given', (
+      WidgetTester tester,
+    ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pumpApp(
         tester,
@@ -1097,8 +1126,9 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('appears instantly when animations are disabled',
-        (WidgetTester tester) async {
+    testWidgets('appears instantly when animations are disabled', (
+      WidgetTester tester,
+    ) async {
       await pumpApp(
         tester,
         const Hint(

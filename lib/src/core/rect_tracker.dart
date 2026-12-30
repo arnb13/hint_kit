@@ -291,8 +291,9 @@ class HintRectTracker extends ChangeNotifier
       if (_perFrameTrackers.isEmpty) {
         return;
       }
-      for (final HintRectTracker tracker
-          in List<HintRectTracker>.of(_perFrameTrackers)) {
+      for (final HintRectTracker tracker in List<HintRectTracker>.of(
+        _perFrameTrackers,
+      )) {
         if (tracker._running) {
           tracker.measure();
         }

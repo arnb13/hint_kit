@@ -29,7 +29,8 @@ class ScrimSection extends StatelessWidget {
       children: <Widget>[
         const SectionHeader(
           title: 'How dark the tour is',
-          body: 'The scrim behind a tour step. Opacity and colour are '
+          body:
+              'The scrim behind a tour step. Opacity and colour are '
               'separate settings, so the slider works whether or not a '
               'tint is chosen. Change them, then start the tour.',
         ),

@@ -442,8 +442,9 @@ class HintThemeData extends ThemeExtension<HintThemeData> with Diagnosticable {
       // A preset is a name, not a value: like curves and durations below, it
       // snaps at the halfway point rather than interpolating.
       preset: t < 0.5 ? preset : other.preset,
-      followHighContrast:
-          t < 0.5 ? followHighContrast : other.followHighContrast,
+      followHighContrast: t < 0.5
+          ? followHighContrast
+          : other.followHighContrast,
       backgroundColor: Color.lerp(backgroundColor, other.backgroundColor, t),
       foregroundColor: Color.lerp(foregroundColor, other.foregroundColor, t),
       borderColor: Color.lerp(borderColor, other.borderColor, t),
@@ -463,10 +464,12 @@ class HintThemeData extends ThemeExtension<HintThemeData> with Diagnosticable {
       messageStyle: TextStyle.lerp(messageStyle, other.messageStyle, t),
       // Durations and curves are not meaningfully interpolable; they snap at
       // the halfway point like the rest of the Material theme extensions do.
-      transitionDuration:
-          t < 0.5 ? transitionDuration : other.transitionDuration,
-      reverseTransitionDuration:
-          t < 0.5 ? reverseTransitionDuration : other.reverseTransitionDuration,
+      transitionDuration: t < 0.5
+          ? transitionDuration
+          : other.transitionDuration,
+      reverseTransitionDuration: t < 0.5
+          ? reverseTransitionDuration
+          : other.reverseTransitionDuration,
       transitionCurve: t < 0.5 ? transitionCurve : other.transitionCurve,
       transition: t < 0.5 ? transition : other.transition,
       transitionBuilder: t < 0.5 ? transitionBuilder : other.transitionBuilder,
@@ -484,8 +487,9 @@ class HintThemeData extends ThemeExtension<HintThemeData> with Diagnosticable {
         other.spotlightPadding,
         t,
       ),
-      spotlightMoveDuration:
-          t < 0.5 ? spotlightMoveDuration : other.spotlightMoveDuration,
+      spotlightMoveDuration: t < 0.5
+          ? spotlightMoveDuration
+          : other.spotlightMoveDuration,
     );
   }
 
@@ -530,38 +534,38 @@ class HintThemeData extends ThemeExtension<HintThemeData> with Diagnosticable {
 
   @override
   int get hashCode => Object.hashAll(<Object?>[
-        preset,
-        followHighContrast,
-        backgroundColor,
-        foregroundColor,
-        borderColor,
-        borderWidth,
-        borderRadius,
-        elevation,
-        shadowColor,
-        padding,
-        arrowSize,
-        arrowShape,
-        arrowBuilder,
-        arrowInset,
-        gap,
-        screenMargin,
-        maxWidth,
-        titleStyle,
-        messageStyle,
-        transitionDuration,
-        reverseTransitionDuration,
-        transitionCurve,
-        transition,
-        transitionBuilder,
-        scrimColor,
-        scrimOpacity,
-        scrimBlur,
-        backgroundBlur,
-        spotlightBorderRadius,
-        spotlightPadding,
-        spotlightMoveDuration,
-      ]);
+    preset,
+    followHighContrast,
+    backgroundColor,
+    foregroundColor,
+    borderColor,
+    borderWidth,
+    borderRadius,
+    elevation,
+    shadowColor,
+    padding,
+    arrowSize,
+    arrowShape,
+    arrowBuilder,
+    arrowInset,
+    gap,
+    screenMargin,
+    maxWidth,
+    titleStyle,
+    messageStyle,
+    transitionDuration,
+    reverseTransitionDuration,
+    transitionCurve,
+    transition,
+    transitionBuilder,
+    scrimColor,
+    scrimOpacity,
+    scrimBlur,
+    backgroundBlur,
+    spotlightBorderRadius,
+    spotlightPadding,
+    spotlightMoveDuration,
+  ]);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -645,10 +649,10 @@ class ResolvedHintTheme {
     HintThemeData data,
     this._theme, {
     HintPreset? presetOverride,
-  })  : _presetOverride = presetOverride,
-        _data = _applyPreset(data, _theme, presetOverride),
-        _colors = _theme.colorScheme,
-        _text = _theme.textTheme;
+  }) : _presetOverride = presetOverride,
+       _data = _applyPreset(data, _theme, presetOverride),
+       _colors = _theme.colorScheme,
+       _text = _theme.textTheme;
 
   /// A preset that wins over [HintThemeData.preset] for this resolution only.
   ///
@@ -758,10 +762,11 @@ class ResolvedHintTheme {
   double get maxWidth => _data.maxWidth ?? 280;
 
   /// See [HintThemeData.titleStyle].
-  TextStyle get titleStyle => (_data.titleStyle ??
-          _text.titleSmall ??
-          const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))
-      .copyWith(color: _data.titleStyle?.color ?? foregroundColor);
+  TextStyle get titleStyle =>
+      (_data.titleStyle ??
+              _text.titleSmall ??
+              const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))
+          .copyWith(color: _data.titleStyle?.color ?? foregroundColor);
 
   /// See [HintThemeData.messageStyle].
   TextStyle get messageStyle =>
@@ -808,7 +813,8 @@ class ResolvedHintTheme {
   /// light enough to read the page through it invites the user to keep
   /// reading the page instead of the step.
   Color get scrimColor {
-    final Color base = _data.scrimColor ??
+    final Color base =
+        _data.scrimColor ??
         (isDark ? const Color(0xF2000000) : const Color(0xE6000000));
     final double? opacity = _data.scrimOpacity;
     if (opacity == null) {
@@ -847,10 +853,10 @@ class ResolvedHintTheme {
   /// tour step card. It keeps every other value, so a card and a tooltip in
   /// the same app cannot drift apart.
   ResolvedHintTheme withoutArrow() => ResolvedHintTheme._(
-        _data.copyWith(arrowSize: Size.zero),
-        _theme,
-        presetOverride: _presetOverride,
-      );
+    _data.copyWith(arrowSize: Size.zero),
+    _theme,
+    presetOverride: _presetOverride,
+  );
 
   @override
   bool operator ==(Object other) =>

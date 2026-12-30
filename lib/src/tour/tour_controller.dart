@@ -51,7 +51,7 @@ class TourController extends ChangeNotifier {
   /// [HintRegistry.storage]. Passing the same instance to both is the usual
   /// answer; hint_kit says so in debug when only one of the two is set.
   TourController({TourStorage? storage, this.onStepChanged, this.onEnd})
-      : _storage = storage {
+    : _storage = storage {
     if (storage != null) {
       debugNoteExplicitTourStorage();
     }

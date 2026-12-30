@@ -28,8 +28,9 @@ Future<void> settleWithPulse(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('a tap opens the hint and a second tap closes it',
-      (WidgetTester tester) async {
+  testWidgets('a tap opens the hint and a second tap closes it', (
+    WidgetTester tester,
+  ) async {
     await pumpBeacon(
       tester,
       const Beacon(message: 'Long-press a shift to duplicate it'),
@@ -45,8 +46,9 @@ void main() {
     expect(find.text('Long-press a shift to duplicate it'), findsNothing);
   });
 
-  testWidgets('renders over a child without displacing it',
-      (WidgetTester tester) async {
+  testWidgets('renders over a child without displacing it', (
+    WidgetTester tester,
+  ) async {
     await pumpBeacon(
       tester,
       const Beacon(
@@ -58,8 +60,9 @@ void main() {
     expect(find.text('feature'), findsOneWidget);
   });
 
-  testWidgets('the tap target is larger than the dot',
-      (WidgetTester tester) async {
+  testWidgets('the tap target is larger than the dot', (
+    WidgetTester tester,
+  ) async {
     await pumpBeacon(tester, const Beacon(message: 'hint', size: 10));
     expect(tester.getSize(find.byType(Beacon)), const Size(20, 20));
   });
@@ -74,16 +77,14 @@ void main() {
   });
 
   testWidgets('autoStart: false leaves it still', (WidgetTester tester) async {
-    await pumpBeacon(
-      tester,
-      const Beacon(message: 'hint', autoStart: false),
-    );
+    await pumpBeacon(tester, const Beacon(message: 'hint', autoStart: false));
     await tester.pumpAndSettle();
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
-  testWidgets('does not pulse when animations are disabled',
-      (WidgetTester tester) async {
+  testWidgets('does not pulse when animations are disabled', (
+    WidgetTester tester,
+  ) async {
     await pumpBeacon(
       tester,
       const Beacon(message: 'hint'),
@@ -102,10 +103,7 @@ void main() {
       tester,
       const Beacon(message: 'hint', semanticsLabel: 'What is this?'),
     );
-    expect(
-      find.bySemanticsLabel('What is this?'),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel('What is this?'), findsOneWidget);
     handle.dispose();
   });
 
@@ -151,8 +149,9 @@ void main() {
   });
 
   group('pulseCount', () {
-    testWidgets('stops after the given number of pulses',
-        (WidgetTester tester) async {
+    testWidgets('stops after the given number of pulses', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           debugShowCheckedModeBanner: false,
@@ -199,18 +198,14 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('a settled beacon still opens its hint',
-        (WidgetTester tester) async {
+    testWidgets('a settled beacon still opens its hint', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           debugShowCheckedModeBanner: false,
           home: Scaffold(
-            body: Center(
-              child: Beacon(
-                pulseCount: 1,
-                message: 'Look here',
-              ),
-            ),
+            body: Center(child: Beacon(pulseCount: 1, message: 'Look here')),
           ),
         ),
       );

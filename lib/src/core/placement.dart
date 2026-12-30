@@ -38,23 +38,23 @@ class HintPlacement {
   ///
   /// This is [arrowFraction] expressed in overlay pixels.
   Offset get arrowAnchor => switch (side) {
-        HintSide.top => Offset(
-            bubbleRect.left + bubbleRect.width * arrowFraction,
-            bubbleRect.bottom,
-          ),
-        HintSide.bottom => Offset(
-            bubbleRect.left + bubbleRect.width * arrowFraction,
-            bubbleRect.top,
-          ),
-        HintSide.left => Offset(
-            bubbleRect.right,
-            bubbleRect.top + bubbleRect.height * arrowFraction,
-          ),
-        HintSide.right => Offset(
-            bubbleRect.left,
-            bubbleRect.top + bubbleRect.height * arrowFraction,
-          ),
-      };
+    HintSide.top => Offset(
+      bubbleRect.left + bubbleRect.width * arrowFraction,
+      bubbleRect.bottom,
+    ),
+    HintSide.bottom => Offset(
+      bubbleRect.left + bubbleRect.width * arrowFraction,
+      bubbleRect.top,
+    ),
+    HintSide.left => Offset(
+      bubbleRect.right,
+      bubbleRect.top + bubbleRect.height * arrowFraction,
+    ),
+    HintSide.right => Offset(
+      bubbleRect.left,
+      bubbleRect.top + bubbleRect.height * arrowFraction,
+    ),
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -68,7 +68,8 @@ class HintPlacement {
   int get hashCode => Object.hash(side, bubbleRect, arrowFraction);
 
   @override
-  String toString() => 'HintPlacement(side: $side, bubbleRect: $bubbleRect, '
+  String toString() =>
+      'HintPlacement(side: $side, bubbleRect: $bubbleRect, '
       'arrowFraction: ${arrowFraction.toStringAsFixed(3)})';
 }
 
@@ -136,11 +137,11 @@ HintPlacement resolvePlacement({
 
   // Free space between the target and the margin box, per side.
   double freeOn(HintSide side) => switch (side) {
-        HintSide.top => target.top - margin.top,
-        HintSide.bottom => overlay.height - margin.bottom - target.bottom,
-        HintSide.left => target.left - margin.left,
-        HintSide.right => overlay.width - margin.right - target.right,
-      };
+    HintSide.top => target.top - margin.top,
+    HintSide.bottom => overlay.height - margin.bottom - target.bottom,
+    HintSide.left => target.left - margin.left,
+    HintSide.right => overlay.width - margin.right - target.right,
+  };
 
   double requiredOn(HintSide side) =>
       (side.isVertical ? bubble.height : bubble.width) + gap;
@@ -227,8 +228,8 @@ HintSide _chooseSide({
   final HintSide otherHorizontal = preferredHorizontal.opposite;
   final List<HintSide> horizontals =
       freeOn(otherHorizontal) > freeOn(preferredHorizontal)
-          ? <HintSide>[otherHorizontal, preferredHorizontal]
-          : <HintSide>[preferredHorizontal, otherHorizontal];
+      ? <HintSide>[otherHorizontal, preferredHorizontal]
+      : <HintSide>[preferredHorizontal, otherHorizontal];
 
   final List<HintSide> candidates;
   if (preferred == HintDirection.auto) {

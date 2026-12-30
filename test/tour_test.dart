@@ -213,8 +213,9 @@ void main() {
   });
 
   group('tour flow', () {
-    testWidgets('shows the first step and advances through the tour',
-        (WidgetTester tester) async {
+    testWidgets('shows the first step and advances through the tour', (
+      WidgetTester tester,
+    ) async {
       final TourController controller = TourController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(threeStepApp(controller: controller));
@@ -265,8 +266,9 @@ void main() {
       expect(storage.completed, contains('onboarding'));
     });
 
-    testWidgets('a declared length is used before every target registers',
-        (WidgetTester tester) async {
+    testWidgets('a declared length is used before every target registers', (
+      WidgetTester tester,
+    ) async {
       final TourController controller = TourController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
@@ -280,8 +282,9 @@ void main() {
       expect(find.text('1 of 5'), findsOneWidget);
     });
 
-    testWidgets('Tour.of starts a tour from the tree',
-        (WidgetTester tester) async {
+    testWidgets('Tour.of starts a tour from the tree', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         TourScope(
           child: MaterialApp(
@@ -311,8 +314,9 @@ void main() {
       expect(find.text('Only step'), findsOneWidget);
     });
 
-    testWidgets('a tour already marked completed does not start',
-        (WidgetTester tester) async {
+    testWidgets('a tour already marked completed does not start', (
+      WidgetTester tester,
+    ) async {
       final RecordingStorage storage = RecordingStorage()
         ..completed.add('onboarding');
       final TourController controller = TourController(storage: storage);
@@ -323,8 +327,9 @@ void main() {
       expect(find.text('First'), findsNothing);
     });
 
-    testWidgets('custom content replaces the default card',
-        (WidgetTester tester) async {
+    testWidgets('custom content replaces the default card', (
+      WidgetTester tester,
+    ) async {
       final TourController controller = TourController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
@@ -338,15 +343,15 @@ void main() {
                 title: 'ignored',
                 contentBuilder: (BuildContext context, TourStepInfo info) =>
                     Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text('custom ${info.step}/${info.length}'),
-                    TextButton(
-                      onPressed: info.controller.finish,
-                      child: const Text('close'),
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text('custom ${info.step}/${info.length}'),
+                        TextButton(
+                          onPressed: info.controller.finish,
+                          child: const Text('close'),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
                 child: const Text('target'),
               ),
             ),
@@ -365,8 +370,9 @@ void main() {
   });
 
   group('passthrough hit-testing', () {
-    testWidgets('a modal step swallows a tap on the target',
-        (WidgetTester tester) async {
+    testWidgets('a modal step swallows a tap on the target', (
+      WidgetTester tester,
+    ) async {
       int taps = 0;
       final TourController controller = TourController();
       addTearDown(controller.dispose);
@@ -384,8 +390,9 @@ void main() {
       expect(taps, 0, reason: 'the scrim is modal');
     });
 
-    testWidgets('a passthrough step lets a real tap reach the target',
-        (WidgetTester tester) async {
+    testWidgets('a passthrough step lets a real tap reach the target', (
+      WidgetTester tester,
+    ) async {
       int taps = 0;
       final TourController controller = TourController();
       addTearDown(controller.dispose);
@@ -406,8 +413,9 @@ void main() {
       expect(taps, 1, reason: 'passthrough must be a real hit-test change');
     });
 
-    testWidgets('a passthrough step still blocks taps outside the hole',
-        (WidgetTester tester) async {
+    testWidgets('a passthrough step still blocks taps outside the hole', (
+      WidgetTester tester,
+    ) async {
       int taps = 0;
       final TourController controller = TourController();
       addTearDown(controller.dispose);
@@ -430,8 +438,9 @@ void main() {
       expect(controller.isRunning, isTrue);
     });
 
-    testWidgets('the blocker reports hitTestSelf per position',
-        (WidgetTester tester) async {
+    testWidgets('the blocker reports hitTestSelf per position', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         const Directionality(
           textDirection: TextDirection.ltr,
@@ -452,8 +461,9 @@ void main() {
       expect(blocker.hitTestSelf(const Offset(50, 50)), isTrue);
     });
 
-    testWidgets('a modal blocker claims every position',
-        (WidgetTester tester) async {
+    testWidgets('a modal blocker claims every position', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         const Directionality(
           textDirection: TextDirection.ltr,
@@ -491,8 +501,9 @@ void main() {
 
     test('circle encloses the target rather than cropping it', () {
       const Rect target = Rect.fromLTWH(0, 0, 100, 40);
-      final Rect bounds =
-          SpotlightShape.circle.toPath(target, BorderRadius.zero).getBounds();
+      final Rect bounds = SpotlightShape.circle
+          .toPath(target, BorderRadius.zero)
+          .getBounds();
       expect(bounds.width, closeTo(100, 0.01));
       expect(bounds.height, closeTo(100, 0.01));
       expect(bounds.center, target.center);
@@ -521,16 +532,14 @@ void main() {
     test('constants compare equal', () {
       expect(SpotlightShape.circle, SpotlightShape.circle);
       expect(SpotlightShape.circle, isNot(SpotlightShape.rect));
-      expect(
-        SpotlightShape.circle.hashCode,
-        SpotlightShape.circle.hashCode,
-      );
+      expect(SpotlightShape.circle.hashCode, SpotlightShape.circle.hashCode);
     });
   });
 
   group('cross-route tours', () {
-    testWidgets('a step waits for a target on another route',
-        (WidgetTester tester) async {
+    testWidgets('a step waits for a target on another route', (
+      WidgetTester tester,
+    ) async {
       final TourController controller = TourController();
       addTearDown(controller.dispose);
       final GlobalKey<NavigatorState> nav = GlobalKey<NavigatorState>();
@@ -599,8 +608,9 @@ void main() {
   });
 
   group('scrolling', () {
-    testWidgets('a step below the fold is scrolled into view',
-        (WidgetTester tester) async {
+    testWidgets('a step below the fold is scrolled into view', (
+      WidgetTester tester,
+    ) async {
       final TourController controller = TourController();
       addTearDown(controller.dispose);
       final ScrollController scroll = ScrollController();
@@ -649,8 +659,9 @@ void main() {
   });
 
   group('keyboard', () {
-    testWidgets('arrows move, enter advances and escape skips',
-        (WidgetTester tester) async {
+    testWidgets('arrows move, enter advances and escape skips', (
+      WidgetTester tester,
+    ) async {
       final TourController controller = TourController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(threeStepApp(controller: controller));
@@ -702,8 +713,9 @@ void main() {
   });
 
   group('interaction with tooltips', () {
-    testWidgets('starting a tour closes an open hint',
-        (WidgetTester tester) async {
+    testWidgets('starting a tour closes an open hint', (
+      WidgetTester tester,
+    ) async {
       final TourController controller = TourController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
@@ -742,8 +754,9 @@ void main() {
   });
 
   group('errors', () {
-    testWidgets('a HintTarget without a scope explains itself',
-        (WidgetTester tester) async {
+    testWidgets('a HintTarget without a scope explains itself', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(

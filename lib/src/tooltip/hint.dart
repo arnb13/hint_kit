@@ -111,19 +111,19 @@ class Hint extends StatefulWidget {
     this.onShow,
     this.onDismiss,
     super.key,
-  })  : assert(
-          showOnce == null || showOnce.length > 0,
-          'showOnce must be a non-empty key; it is stored verbatim.',
-        ),
-        assert(
-          message != null || title != null || contentBuilder != null,
-          'A Hint needs a message, a title or a contentBuilder.',
-        ),
-        assert(
-          contentBuilder == null || (message == null && title == null),
-          'Pass either a contentBuilder or a message/title, not both: the '
-          'builder would win and the message would silently never appear.',
-        );
+  }) : assert(
+         showOnce == null || showOnce.length > 0,
+         'showOnce must be a non-empty key; it is stored verbatim.',
+       ),
+       assert(
+         message != null || title != null || contentBuilder != null,
+         'A Hint needs a message, a title or a contentBuilder.',
+       ),
+       assert(
+         contentBuilder == null || (message == null && title == null),
+         'Pass either a contentBuilder or a message/title, not both: the '
+         'builder would win and the message would silently never appear.',
+       );
 
   /// The widget the hint is attached to and points at.
   final Widget child;
@@ -394,29 +394,31 @@ class _HintState extends State<Hint>
     }
     debugCheckShowOnceStorageWiring();
     _showOnceBlocked = true;
-    _showOnceReady = HintRegistry.instance.storage.isCompleted(key).then(
-      (bool seen) {
-        if (mounted) {
-          _showOnceBlocked = seen;
-        }
-      },
-      onError: (Object _) {
-        // A storage that throws must not silence the hint forever; an
-        // unreadable flag is treated as "not seen yet".
-        if (mounted) {
-          _showOnceBlocked = false;
-        }
-      },
-    );
+    _showOnceReady = HintRegistry.instance.storage
+        .isCompleted(key)
+        .then(
+          (bool seen) {
+            if (mounted) {
+              _showOnceBlocked = seen;
+            }
+          },
+          onError: (Object _) {
+            // A storage that throws must not silence the hint forever; an
+            // unreadable flag is treated as "not seen yet".
+            if (mounted) {
+              _showOnceBlocked = false;
+            }
+          },
+        );
   }
 
   /// The event describing this hint, for observers.
   HintEvent get _event => HintEvent(
-        id: widget.analyticsId,
-        label: widget.semanticsLabel ?? widget.message ?? widget.title,
-        trigger: _openedBy,
-        showOnce: widget.showOnce,
-      );
+    id: widget.analyticsId,
+    label: widget.semanticsLabel ?? widget.message ?? widget.title,
+    trigger: _openedBy,
+    showOnce: widget.showOnce,
+  );
 
   /// Opens the bubble and remembers which trigger did it.
   void _showFrom(HintTrigger? trigger) {
@@ -604,10 +606,10 @@ class _HintState extends State<Hint>
     }
     // Both lines, in reading order: the bubble node stands in for the text it
     // hides from the tree, so dropping the title would lose it entirely.
-    final String text = <String?>[widget.title, widget.message]
-        .whereType<String>()
-        .where((String part) => part.isNotEmpty)
-        .join('\n');
+    final String text = <String?>[
+      widget.title,
+      widget.message,
+    ].whereType<String>().where((String part) => part.isNotEmpty).join('\n');
     return text.isEmpty ? null : text;
   }
 
@@ -717,7 +719,8 @@ class _HintState extends State<Hint>
   void _onPointerUp(PointerUpEvent event) {
     _longPressTimer?.cancel();
     final Offset? origin = _pointerDownPosition;
-    final bool isTap = origin != null &&
+    final bool isTap =
+        origin != null &&
         !_pointerMoved &&
         event.pointer == _pointerDownId &&
         (event.position - origin).distance <= kTouchSlop;
@@ -834,9 +837,10 @@ class _HintState extends State<Hint>
   }
 
   Size _overlaySize() {
-    final RenderObject? box = Overlay.of(context, debugRequiredFor: widget)
-        .context
-        .findRenderObject();
+    final RenderObject? box = Overlay.of(
+      context,
+      debugRequiredFor: widget,
+    ).context.findRenderObject();
     if (box is RenderBox && box.hasSize) {
       return box.size;
     }
@@ -934,8 +938,9 @@ class _HintState extends State<Hint>
               behavior: barrierColor == null
                   ? HitTestBehavior.translucent
                   : HitTestBehavior.opaque,
-              onPointerDown:
-                  widget.dismissOnTapOutside ? _onBarrierPointerDown : null,
+              onPointerDown: widget.dismissOnTapOutside
+                  ? _onBarrierPointerDown
+                  : null,
               child: barrierColor == null
                   ? const SizedBox.expand()
                   : FadeTransition(

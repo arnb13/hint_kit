@@ -23,7 +23,8 @@ class DisabledWidgetsSection extends StatelessWidget {
       children: <Widget>[
         const SectionHeader(
           title: 'Hints on disabled widgets',
-          body: 'The reason this package exists. Long-press the disabled '
+          body:
+              'The reason this package exists. Long-press the disabled '
               'button: it still explains itself, because triggers are read '
               'from raw pointer events rather than the gesture arena.',
         ),
@@ -52,7 +53,7 @@ class DisabledWidgetsSection extends StatelessWidget {
         Text(
           onShift
               ? 'The button is enabled — its own tap still works, and the '
-                  'hint still opens on a long press.'
+                    'hint still opens on a long press.'
               : 'The button is disabled — the hint still opens.',
           style: Theme.of(context).textTheme.bodySmall,
         ),

@@ -15,7 +15,8 @@ class BeaconSection extends StatelessWidget {
       children: <Widget>[
         const SectionHeader(
           title: 'Beacon',
-          body: 'A pulsing dot for a feature people keep missing. Tap it. '
+          body:
+              'A pulsing dot for a feature people keep missing. Tap it. '
               'This one pulses three times and then settles, so it stops '
               'competing with the rest of the screen.',
         ),
@@ -24,7 +25,8 @@ class BeaconSection extends StatelessWidget {
             Beacon(
               pulseCount: 3,
               title: 'Duplicate a shift',
-              message: 'Long-press any shift in the calendar to copy it to '
+              message:
+                  'Long-press any shift in the calendar to copy it to '
                   'another day.',
               child: Container(
                 padding: const EdgeInsets.all(16),

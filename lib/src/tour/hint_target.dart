@@ -444,8 +444,9 @@ class _HintTargetState extends State<HintTarget>
     await Scrollable.ensureVisible(
       context,
       alignment: widget.scrollAlignment,
-      duration:
-          _reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
+      duration: _reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 300),
       curve: Curves.easeInOutCubic,
     );
     if (mounted && _isActive) {
@@ -525,8 +526,9 @@ class _HintTargetState extends State<HintTarget>
                 blur: theme.scrimBlur,
                 passthrough: widget.passthrough,
                 pulse: widget.pulse && !_reduceMotion ? _pulse : null,
-                onTapOutside:
-                    widget.dismissOnTapOutside ? scope.controller.skip : null,
+                onTapOutside: widget.dismissOnTapOutside
+                    ? scope.controller.skip
+                    : null,
               ),
             ),
           ),
@@ -618,11 +620,7 @@ class _HintTargetState extends State<HintTarget>
 /// {@category Tours}
 class TourStepCard extends StatelessWidget {
   /// Creates the default step card.
-  const TourStepCard({
-    required this.info,
-    required this.theme,
-    super.key,
-  });
+  const TourStepCard({required this.info, required this.theme, super.key});
 
   /// The step being rendered.
   final TourStepInfo info;
@@ -729,8 +727,9 @@ class _TourButton extends StatelessWidget {
                 child: Text(
                   label,
                   style: theme.messageStyle.copyWith(
-                    fontWeight:
-                        emphasised ? FontWeight.w600 : FontWeight.normal,
+                    fontWeight: emphasised
+                        ? FontWeight.w600
+                        : FontWeight.normal,
                   ),
                 ),
               );

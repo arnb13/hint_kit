@@ -25,14 +25,16 @@ class _BelowTheFoldSectionState extends State<BelowTheFoldSection> {
         const SizedBox(height: 320),
         const SectionHeader(
           title: 'Below the fold',
-          body: 'Step 3 of the tour is down here. Starting the tour scrolls '
+          body:
+              'Step 3 of the tour is down here. Starting the tour scrolls '
               'to it before showing the step.',
         ),
         HintTarget(
           tour: 'onboarding',
           order: 3,
           title: 'Out of sight',
-          description: 'The tour scrolled here for you, the spotlight '
+          description:
+              'The tour scrolled here for you, the spotlight '
               'travelled from the last target, and beforeShow expanded this '
               'panel before the step appeared.',
           // Awaited: the step waits until the panel it points at is open.

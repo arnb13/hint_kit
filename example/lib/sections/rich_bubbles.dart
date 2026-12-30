@@ -15,7 +15,8 @@ class RichBubblesSection extends StatelessWidget {
       children: <Widget>[
         const SectionHeader(
           title: 'Rich, interactive tooltips',
-          body: 'Arbitrary widgets inside the bubble. Hovering from the '
+          body:
+              'Arbitrary widgets inside the bubble. Hovering from the '
               'target into the bubble does not dismiss it, so the link is '
               'actually clickable.',
         ),
@@ -23,10 +24,7 @@ class RichBubblesSection extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Hint(
             interactive: true,
-            triggers: const <HintTrigger>{
-              HintTrigger.hover,
-              HintTrigger.tap,
-            },
+            triggers: const <HintTrigger>{HintTrigger.hover, HintTrigger.tap},
             direction: HintDirection.right,
             contentBuilder: (BuildContext context) => const _PayslipCard(),
             child: const Chip(
@@ -72,9 +70,9 @@ class _PayslipCard extends StatelessWidget {
               icon: Icons.open_in_new,
               label: 'Open',
               theme: theme,
-              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Opening payslip…')),
-              ),
+              onTap: () => ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Opening payslip…'))),
             ),
           ],
         ),

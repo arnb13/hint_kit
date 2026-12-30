@@ -49,8 +49,9 @@ void main() {
       );
     });
 
-    testWidgets('bubble with a border and a large radius',
-        (WidgetTester tester) async {
+    testWidgets('bubble with a border and a large radius', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         harness(
           Padding(
@@ -146,8 +147,9 @@ void main() {
   });
 
   group('a custom arrow', () {
-    testWidgets('a themed builder reaches the painter',
-        (WidgetTester tester) async {
+    testWidgets('a themed builder reaches the painter', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         harness(
           Padding(

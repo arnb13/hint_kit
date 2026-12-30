@@ -25,7 +25,7 @@ class SpotlightShape {
   ///   ..close());
   /// ```
   const SpotlightShape.custom(Path Function(Rect rect) builder)
-      : this._(_SpotlightKind.custom, builder);
+    : this._(_SpotlightKind.custom, builder);
 
   final _SpotlightKind _kind;
   final Path Function(Rect rect)? _builder;
@@ -34,8 +34,9 @@ class SpotlightShape {
   static const SpotlightShape rect = SpotlightShape._(_SpotlightKind.rect);
 
   /// A rectangle with the theme's spotlight corner radius.
-  static const SpotlightShape roundedRect =
-      SpotlightShape._(_SpotlightKind.roundedRect);
+  static const SpotlightShape roundedRect = SpotlightShape._(
+    _SpotlightKind.roundedRect,
+  );
 
   /// A circle that encloses the padded target rect.
   ///
@@ -54,13 +55,9 @@ class SpotlightShape {
       case _SpotlightKind.roundedRect:
         return Path()..addRRect(radius.toRRect(rect));
       case _SpotlightKind.circle:
-        return Path()
-          ..addOval(
-            Rect.fromCircle(
-              center: rect.center,
-              radius: rect.longestSide / 2,
-            ),
-          );
+        return Path()..addOval(
+          Rect.fromCircle(center: rect.center, radius: rect.longestSide / 2),
+        );
       case _SpotlightKind.oval:
         return Path()..addOval(rect);
       case _SpotlightKind.custom:
@@ -226,11 +223,7 @@ class _ScrimPainter extends CustomPainter {
     }
     final Path hole = shape.toPath(holeRect, borderRadius);
     canvas.drawPath(
-      Path.combine(
-        PathOperation.difference,
-        Path()..addRect(screen),
-        hole,
-      ),
+      Path.combine(PathOperation.difference, Path()..addRect(screen), hole),
       Paint()..color = color,
     );
 

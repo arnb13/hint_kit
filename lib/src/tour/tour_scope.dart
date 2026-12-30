@@ -50,10 +50,10 @@ class TourScope extends StatefulWidget {
     this.onStepUnavailable,
     super.key,
   }) : assert(
-          controller == null || storage == null,
-          'Pass storage to the TourController you supply, not to TourScope: '
-          'otherwise there would be two answers to "has this tour run?".',
-        );
+         controller == null || storage == null,
+         'Pass storage to the TourController you supply, not to TourScope: '
+         'otherwise there would be two answers to "has this tour run?".',
+       );
 
   /// The subtree that can start tours and host targets.
   final Widget child;
@@ -288,8 +288,10 @@ class TourScopeState extends State<TourScope> {
   /// [onTourChanged] is invoked whenever the active step may have changed.
   /// Called by a [HintTarget] when it mounts.
   void registerTarget(String tour, int order, VoidCallback onTourChanged) {
-    final Map<int, VoidCallback> targets =
-        _mounted.putIfAbsent(tour, () => <int, VoidCallback>{});
+    final Map<int, VoidCallback> targets = _mounted.putIfAbsent(
+      tour,
+      () => <int, VoidCallback>{},
+    );
     assert(
       !targets.containsKey(order),
       'Two HintTargets are mounted for tour "$tour" at order $order. Orders '
@@ -297,8 +299,10 @@ class TourScopeState extends State<TourScope> {
     );
     targets[order] = onTourChanged;
     _disabledOrders[tour]?.remove(order);
-    final SplayTreeSet<int> seen =
-        _seenOrders.putIfAbsent(tour, SplayTreeSet<int>.new);
+    final SplayTreeSet<int> seen = _seenOrders.putIfAbsent(
+      tour,
+      SplayTreeSet<int>.new,
+    );
     final bool isNew = seen.add(order);
     // As in disableTarget, this runs from didChangeDependencies, during build.
     // Notifying the controller now would mark its dependents dirty mid-build,
@@ -501,7 +505,7 @@ class _TourScopeMarker extends InheritedWidget {
 /// {@category Tours}
 class Tour extends InheritedNotifier<TourController> {
   const Tour._({required TourController controller, required super.child})
-      : super(notifier: controller);
+    : super(notifier: controller);
 
   /// The nearest tour controller, subscribing [context] to its changes.
   ///
@@ -530,8 +534,8 @@ class Tour extends InheritedNotifier<TourController> {
   /// Use this in a callback — `onPressed: () => Tour.read(context).start(...)`
   /// — where rebuilding on every step change would be wasted work.
   static TourController read(BuildContext context) {
-    final _TourScopeMarker? marker =
-        context.getInheritedWidgetOfExactType<_TourScopeMarker>();
+    final _TourScopeMarker? marker = context
+        .getInheritedWidgetOfExactType<_TourScopeMarker>();
     assert(
       marker != null,
       'Tour.read() called without a TourScope ancestor. Wrap your app: '

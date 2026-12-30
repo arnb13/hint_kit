@@ -93,8 +93,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('the counter is a callback, so word order is free',
-        (WidgetTester tester) async {
+    testWidgets('the counter is a callback, so word order is free', (
+      WidgetTester tester,
+    ) async {
       final TourController tour = TourController();
       addTearDown(tour.dispose);
       await tester.pumpWidget(
@@ -114,8 +115,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('reach a custom card through TourStepInfo',
-        (WidgetTester tester) async {
+    testWidgets('reach a custom card through TourStepInfo', (
+      WidgetTester tester,
+    ) async {
       final TourController tour = TourController();
       addTearDown(tour.dispose);
       await tester.pumpWidget(
@@ -163,17 +165,15 @@ void main() {
 
     test('identical label sets compare equal', () {
       expect(const TourLabels(), const TourLabels());
-      expect(
-        const TourLabels(skip: 'S'),
-        isNot(const TourLabels(skip: 'T')),
-      );
+      expect(const TourLabels(skip: 'S'), isNot(const TourLabels(skip: 'T')));
       expect(const TourLabels().hashCode, const TourLabels().hashCode);
     });
   });
 
   group('spotlight travel', () {
-    testWidgets('moves from the previous step rather than cutting',
-        (WidgetTester tester) async {
+    testWidgets('moves from the previous step rather than cutting', (
+      WidgetTester tester,
+    ) async {
       final TourController tour = TourController();
       addTearDown(tour.dispose);
       await tester.pumpWidget(twoStepApp(controller: tour));
@@ -187,8 +187,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
 
-      final Iterable<Spotlight> lights =
-          tester.widgetList<Spotlight>(find.byType(Spotlight));
+      final Iterable<Spotlight> lights = tester.widgetList<Spotlight>(
+        find.byType(Spotlight),
+      );
       final Rect second = tester.getRect(find.byKey(const Key('two')));
       // The active step's spotlight is the one that is travelling: its hole is
       // still nearer the first target than the second.
@@ -200,8 +201,9 @@ void main() {
       expect(travelling, isTrue, reason: 'the spotlight should be in transit');
 
       await tester.pumpAndSettle();
-      final Iterable<Spotlight> arrived =
-          tester.widgetList<Spotlight>(find.byType(Spotlight));
+      final Iterable<Spotlight> arrived = tester.widgetList<Spotlight>(
+        find.byType(Spotlight),
+      );
       expect(
         arrived.any(
           (Spotlight s) => (s.holeRect.center.dy - second.center.dy).abs() < 1,
@@ -212,8 +214,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('a zero duration cuts straight to the target',
-        (WidgetTester tester) async {
+    testWidgets('a zero duration cuts straight to the target', (
+      WidgetTester tester,
+    ) async {
       final TourController tour = TourController();
       addTearDown(tour.dispose);
       await tester.pumpWidget(
@@ -251,8 +254,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
 
       final Rect second = tester.getRect(find.byKey(const Key('two')));
-      final Iterable<Spotlight> lights =
-          tester.widgetList<Spotlight>(find.byType(Spotlight));
+      final Iterable<Spotlight> lights = tester.widgetList<Spotlight>(
+        find.byType(Spotlight),
+      );
       expect(
         lights.any(
           (Spotlight s) => (s.holeRect.center.dy - second.center.dy).abs() < 1,
@@ -263,8 +267,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('the first step of a tour does not travel',
-        (WidgetTester tester) async {
+    testWidgets('the first step of a tour does not travel', (
+      WidgetTester tester,
+    ) async {
       final TourController tour = TourController();
       addTearDown(tour.dispose);
       await tester.pumpWidget(twoStepApp(controller: tour));
@@ -273,8 +278,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
 
       final Rect first = tester.getRect(find.byKey(const Key('one')));
-      final Iterable<Spotlight> lights =
-          tester.widgetList<Spotlight>(find.byType(Spotlight));
+      final Iterable<Spotlight> lights = tester.widgetList<Spotlight>(
+        find.byType(Spotlight),
+      );
       expect(
         lights.any(
           (Spotlight s) => (s.holeRect.center.dy - first.center.dy).abs() < 1,

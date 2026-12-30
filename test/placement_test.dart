@@ -61,15 +61,19 @@ void main() {
     const Rect centred = Rect.fromLTWH(150, 350, 100, 100);
 
     test('preferred bottom fits and is taken', () {
-      final HintPlacement p =
-          resolve(target: centred, preferred: HintDirection.bottom);
+      final HintPlacement p = resolve(
+        target: centred,
+        preferred: HintDirection.bottom,
+      );
       expect(p.side, HintSide.bottom);
       expect(p.bubbleRect.top, centred.bottom + kGap);
     });
 
     test('preferred top fits and is taken', () {
-      final HintPlacement p =
-          resolve(target: centred, preferred: HintDirection.top);
+      final HintPlacement p = resolve(
+        target: centred,
+        preferred: HintDirection.top,
+      );
       expect(p.side, HintSide.top);
       expect(p.bubbleRect.bottom, centred.top - kGap);
     });
@@ -99,8 +103,9 @@ void main() {
     });
 
     test('auto flips to top when there is no room below', () {
-      final HintPlacement p =
-          resolve(target: const Rect.fromLTWH(150, 700, 100, 40));
+      final HintPlacement p = resolve(
+        target: const Rect.fromLTWH(150, 700, 100, 40),
+      );
       expect(p.side, HintSide.top);
     });
 
@@ -158,16 +163,18 @@ void main() {
       expect(p.bubbleRect.right, 296 - kGap);
     });
 
-    test('falls through to a perpendicular side when neither vertical fits',
-        () {
-      // Target spans the full height: no vertical room, plenty on the right.
-      final HintPlacement p = resolve(
-        target: const Rect.fromLTWH(0, 0, 80, 800),
-        preferred: HintDirection.top,
-        bubble: const Size(120, 60),
-      );
-      expect(p.side, HintSide.right);
-    });
+    test(
+      'falls through to a perpendicular side when neither vertical fits',
+      () {
+        // Target spans the full height: no vertical room, plenty on the right.
+        final HintPlacement p = resolve(
+          target: const Rect.fromLTWH(0, 0, 80, 800),
+          preferred: HintDirection.top,
+          bubble: const Size(120, 60),
+        );
+        expect(p.side, HintSide.right);
+      },
+    );
 
     test('fits is exclusive of a hair less space', () {
       // Free space below is exactly bubble.height + gap - 0.5: does not fit.
@@ -434,8 +441,9 @@ void main() {
     });
 
     test('a target entirely off-screen still yields an on-screen bubble', () {
-      final HintPlacement p =
-          resolve(target: const Rect.fromLTWH(-500, -500, 40, 40));
+      final HintPlacement p = resolve(
+        target: const Rect.fromLTWH(-500, -500, 40, 40),
+      );
       expectInsideMargin(p);
       expect(p.arrowFraction, inInclusiveRange(0, 1));
     });
@@ -461,9 +469,7 @@ void main() {
 
     test('asserts on a non-finite target', () {
       expect(
-        () => resolve(
-          target: const Rect.fromLTWH(0, 0, double.infinity, 10),
-        ),
+        () => resolve(target: const Rect.fromLTWH(0, 0, double.infinity, 10)),
         throwsA(isA<AssertionError>()),
       );
     });

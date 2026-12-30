@@ -39,8 +39,9 @@ void main() {
     }
   });
 
-  testWidgets('shows each hint in turn as the last is dismissed',
-      (WidgetTester tester) async {
+  testWidgets('shows each hint in turn as the last is dismissed', (
+    WidgetTester tester,
+  ) async {
     final HintQueue queue = HintQueue(controllers, gap: Duration.zero);
     addTearDown(queue.dispose);
     await tester.pumpWidget(threeTips(controllers));
@@ -67,8 +68,9 @@ void main() {
     expect(find.text('Tip 3'), findsNothing);
   });
 
-  testWidgets('a dismissal by the user advances it too',
-      (WidgetTester tester) async {
+  testWidgets('a dismissal by the user advances it too', (
+    WidgetTester tester,
+  ) async {
     final HintQueue queue = HintQueue(controllers, gap: Duration.zero);
     addTearDown(queue.dispose);
     await tester.pumpWidget(threeTips(controllers));
@@ -125,8 +127,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('stop() closes what is open and reports incomplete',
-      (WidgetTester tester) async {
+  testWidgets('stop() closes what is open and reports incomplete', (
+    WidgetTester tester,
+  ) async {
     bool? result;
     final HintQueue queue = HintQueue(
       controllers,
@@ -147,8 +150,9 @@ void main() {
     expect(result, isFalse);
   });
 
-  testWidgets('reports completion when every hint has been shown',
-      (WidgetTester tester) async {
+  testWidgets('reports completion when every hint has been shown', (
+    WidgetTester tester,
+  ) async {
     bool? result;
     final HintQueue queue = HintQueue(
       controllers,
@@ -168,8 +172,9 @@ void main() {
     expect(result, isTrue);
   });
 
-  testWidgets('stops when a hint has no mounted widget',
-      (WidgetTester tester) async {
+  testWidgets('stops when a hint has no mounted widget', (
+    WidgetTester tester,
+  ) async {
     bool? result;
     final HintQueue queue = HintQueue(
       controllers,

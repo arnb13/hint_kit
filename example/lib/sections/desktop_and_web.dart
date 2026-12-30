@@ -15,7 +15,8 @@ class DesktopAndWebSection extends StatelessWidget {
       children: <Widget>[
         const SectionHeader(
           title: 'Desktop and web',
-          body: 'Right-click to explain, a help cursor on the target, and '
+          body:
+              'Right-click to explain, a help cursor on the target, and '
               'a bubble that follows the pointer instead of the widget. '
               'Try these with a mouse.',
         ),
@@ -27,7 +28,8 @@ class DesktopAndWebSection extends StatelessWidget {
               triggers: <HintTrigger>{HintTrigger.secondaryTap},
               mouseCursor: SystemMouseCursors.help,
               title: 'Right-click',
-              message: 'Opened by the secondary button, so the primary '
+              message:
+                  'Opened by the secondary button, so the primary '
                   'click still belongs to the widget.',
               child: Chip(
                 avatar: Icon(Icons.mouse_outlined, size: 18),

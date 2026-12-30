@@ -147,8 +147,9 @@ class _HomePageState extends State<HomePage> {
             FloatingActionButton.small(
               heroTag: 'resume',
               tooltip: 'Continue where you left off',
-              onPressed: () => Tour.read(context)
-                  .start('onboarding', force: true, resume: true),
+              onPressed: () =>
+                  Tour.read(context)
+                      .start('onboarding', force: true, resume: true),
               child: const Icon(Icons.play_arrow),
             ),
             const SizedBox(width: 12),
@@ -167,103 +168,85 @@ class _HomePageState extends State<HomePage> {
 
   /// The app-bar controls, every one of them a hint in its own right.
   List<Widget> _appBarActions(BuildContext context) => <Widget>[
-        Hint(
-          message: widget.isDark ? 'Switch to light' : 'Switch to dark',
-          triggers: const <HintTrigger>{
-            HintTrigger.hover,
-            HintTrigger.longPress,
-          },
-          waitDuration: const Duration(milliseconds: 300),
-          child: IconButton(
-            onPressed: widget.onToggleTheme,
-            icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
-          ),
+    Hint(
+      message: widget.isDark ? 'Switch to light' : 'Switch to dark',
+      triggers: const <HintTrigger>{HintTrigger.hover, HintTrigger.longPress},
+      waitDuration: const Duration(milliseconds: 300),
+      child: IconButton(
+        onPressed: widget.onToggleTheme,
+        icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
+      ),
+    ),
+    // Restyles the caret on every bubble in the app at once.
+    Hint(
+      message: widget.curvedArrows
+          ? 'Switch to a straight caret'
+          : 'Switch to a curved caret — look at this bubble',
+      triggers: const <HintTrigger>{HintTrigger.hover, HintTrigger.longPress},
+      waitDuration: const Duration(milliseconds: 300),
+      child: IconButton(
+        onPressed: widget.onToggleArrow,
+        icon: Icon(
+          widget.curvedArrows ? Icons.bubble_chart : Icons.change_history,
         ),
-        // Restyles the caret on every bubble in the app at once.
-        Hint(
-          message: widget.curvedArrows
-              ? 'Switch to a straight caret'
-              : 'Switch to a curved caret — look at this bubble',
-          triggers: const <HintTrigger>{
-            HintTrigger.hover,
-            HintTrigger.longPress,
-          },
-          waitDuration: const Duration(milliseconds: 300),
-          child: IconButton(
-            onPressed: widget.onToggleArrow,
-            icon: Icon(
-              widget.curvedArrows ? Icons.bubble_chart : Icons.change_history,
-            ),
-          ),
+      ),
+    ),
+    // Pretends the platform asked for high contrast, which the theme's
+    // followHighContrast flag turns into the contrast design.
+    Hint(
+      message: widget.highContrast
+          ? 'Back to the normal design'
+          : 'Pretend the platform wants high contrast',
+      triggers: const <HintTrigger>{HintTrigger.hover, HintTrigger.longPress},
+      waitDuration: const Duration(milliseconds: 300),
+      child: IconButton(
+        onPressed: widget.onToggleContrast,
+        icon: Icon(
+          widget.highContrast ? Icons.contrast : Icons.contrast_outlined,
         ),
-        // Pretends the platform asked for high contrast, which the theme's
-        // followHighContrast flag turns into the contrast design.
-        Hint(
-          message: widget.highContrast
-              ? 'Back to the normal design'
-              : 'Pretend the platform wants high contrast',
-          triggers: const <HintTrigger>{
-            HintTrigger.hover,
-            HintTrigger.longPress,
-          },
-          waitDuration: const Duration(milliseconds: 300),
-          child: IconButton(
-            onPressed: widget.onToggleContrast,
-            icon: Icon(
-              widget.highContrast ? Icons.contrast : Icons.contrast_outlined,
-            ),
-          ),
+      ),
+    ),
+    // The tour's own words, swapped wholesale. Start the tour after
+    // pressing this and the card reads Passer / Retour / Suivant.
+    Hint(
+      message: widget.french
+          ? 'Le tour parle français — revenir à l’anglais'
+          : 'Make the tour speak French (TourLabels)',
+      triggers: const <HintTrigger>{HintTrigger.hover, HintTrigger.longPress},
+      waitDuration: const Duration(milliseconds: 300),
+      child: IconButton(
+        onPressed: widget.onToggleLanguage,
+        icon: Icon(widget.french ? Icons.translate : Icons.language_outlined),
+      ),
+    ),
+    // One design for every bubble, card and spotlight in the app.
+    PopupMenuButton<HintPreset?>(
+      icon: const Icon(Icons.palette_outlined),
+      tooltip: 'App-wide design',
+      initialValue: widget.preset,
+      onSelected: widget.onPresetChanged,
+      itemBuilder: (BuildContext context) => <PopupMenuEntry<HintPreset?>>[
+        const PopupMenuItem<HintPreset?>(
+          child: Text('none (package defaults)'),
         ),
-        // The tour's own words, swapped wholesale. Start the tour after
-        // pressing this and the card reads Passer / Retour / Suivant.
-        Hint(
-          message: widget.french
-              ? 'Le tour parle français — revenir à l’anglais'
-              : 'Make the tour speak French (TourLabels)',
-          triggers: const <HintTrigger>{
-            HintTrigger.hover,
-            HintTrigger.longPress,
-          },
-          waitDuration: const Duration(milliseconds: 300),
-          child: IconButton(
-            onPressed: widget.onToggleLanguage,
-            icon: Icon(
-              widget.french ? Icons.translate : Icons.language_outlined,
-            ),
-          ),
-        ),
-        // One design for every bubble, card and spotlight in the app.
-        PopupMenuButton<HintPreset?>(
-          icon: const Icon(Icons.palette_outlined),
-          tooltip: 'App-wide design',
-          initialValue: widget.preset,
-          onSelected: widget.onPresetChanged,
-          itemBuilder: (BuildContext context) => <PopupMenuEntry<HintPreset?>>[
-            const PopupMenuItem<HintPreset?>(
-              child: Text('none (package defaults)'),
-            ),
-            for (final HintPreset preset in HintPreset.values)
-              PopupMenuItem<HintPreset?>(
-                value: preset,
-                child: Text(preset.name),
-              ),
-          ],
-        ),
-        // Step 1 of the tour.
-        HintTarget(
-          tour: 'onboarding',
-          order: 1,
-          title: 'Start here',
-          description:
-              'This button replays the tour whenever you want to see it '
-              'again.',
-          spotlight: SpotlightShape.circle,
-          child: IconButton(
-            onPressed: () =>
-                Tour.read(context).start('onboarding', force: true),
-            icon: const Icon(Icons.play_circle_outline),
-            tooltip: 'Replay tour',
-          ),
-        ),
-      ];
+        for (final HintPreset preset in HintPreset.values)
+          PopupMenuItem<HintPreset?>(value: preset, child: Text(preset.name)),
+      ],
+    ),
+    // Step 1 of the tour.
+    HintTarget(
+      tour: 'onboarding',
+      order: 1,
+      title: 'Start here',
+      description:
+          'This button replays the tour whenever you want to see it '
+          'again.',
+      spotlight: SpotlightShape.circle,
+      child: IconButton(
+        onPressed: () => Tour.read(context).start('onboarding', force: true),
+        icon: const Icon(Icons.play_circle_outline),
+        tooltip: 'Replay tour',
+      ),
+    ),
+  ];
 }

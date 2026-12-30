@@ -195,8 +195,9 @@ class _AnchoredHintBubbleState extends State<AnchoredHintBubble> {
 
     // A card with no caret is the same chrome with a zero-sized arrow, not a
     // second bubble implementation.
-    final ResolvedHintTheme theme =
-        widget.showArrow ? widget.theme : widget.theme.withoutArrow();
+    final ResolvedHintTheme theme = widget.showArrow
+        ? widget.theme
+        : widget.theme.withoutArrow();
 
     Widget bubble = MeasureSize(
       onChange: _onSizeChanged,

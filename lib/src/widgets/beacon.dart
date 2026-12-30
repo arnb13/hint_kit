@@ -61,11 +61,11 @@ class Beacon extends StatefulWidget {
     this.onShow,
     this.onDismiss,
     super.key,
-  })  : assert(
-          message != null || title != null || contentBuilder != null,
-          'A Beacon needs a message, a title or a contentBuilder to show.',
-        ),
-        assert(size > 0, 'size must be positive.');
+  }) : assert(
+         message != null || title != null || contentBuilder != null,
+         'A Beacon needs a message, a title or a contentBuilder to show.',
+       ),
+       assert(size > 0, 'size must be positive.');
 
   /// Body text of the hint the beacon opens.
   final String? message;
@@ -203,8 +203,10 @@ class _BeaconState extends State<Beacon> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final ResolvedHintTheme theme =
-        HintThemeData.resolve(context, widget.theme);
+    final ResolvedHintTheme theme = HintThemeData.resolve(
+      context,
+      widget.theme,
+    );
     final Color color = widget.color ?? theme.backgroundColor;
 
     final Widget dot = Semantics(

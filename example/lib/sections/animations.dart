@@ -15,7 +15,8 @@ class AnimationsSection extends StatelessWidget {
       children: <Widget>[
         const SectionHeader(
           title: 'Animations',
-          body: 'Five ready-made transitions, and a builder for anything '
+          body:
+              'Five ready-made transitions, and a builder for anything '
               'else. Presets carry their own motion, so picking a design '
               'picks how it arrives too.',
         ),
@@ -41,27 +42,32 @@ class AnimationsSection extends StatelessWidget {
               theme: HintThemeData(
                 transitionDuration: const Duration(milliseconds: 450),
                 transitionCurve: Curves.easeOutBack,
-                transitionBuilder: (
-                  BuildContext context,
-                  HintTransitionInfo info,
-                  Widget child,
-                ) =>
-                    FadeTransition(
-                  opacity: info.opacity,
-                  child: RotationTransition(
-                    turns: Tween<double>(begin: -0.03, end: 0)
-                        .animate(info.animation),
-                    alignment: info.origin,
-                    child: ScaleTransition(
-                      scale: Tween<double>(begin: 0.6, end: 1)
-                          .animate(info.animation),
-                      alignment: info.origin,
-                      child: child,
+                transitionBuilder:
+                    (
+                      BuildContext context,
+                      HintTransitionInfo info,
+                      Widget child,
+                    ) => FadeTransition(
+                      opacity: info.opacity,
+                      child: RotationTransition(
+                        turns: Tween<double>(
+                          begin: -0.03,
+                          end: 0,
+                        ).animate(info.animation),
+                        alignment: info.origin,
+                        child: ScaleTransition(
+                          scale: Tween<double>(
+                            begin: 0.6,
+                            end: 1,
+                          ).animate(info.animation),
+                          alignment: info.origin,
+                          child: child,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
               ),
-              message: 'A transitionBuilder: rotate and scale out of the '
+              message:
+                  'A transitionBuilder: rotate and scale out of the '
                   'caret, with an overshooting curve.',
               triggers: const <HintTrigger>{HintTrigger.tap},
               showDuration: const Duration(seconds: 3),
@@ -78,7 +84,8 @@ class AnimationsSection extends StatelessWidget {
                 borderRadius: const BorderRadius.all(Radius.circular(14)),
                 arrowBuilder: _hookedArrow,
               ),
-              message: 'A custom arrowBuilder — the path is unioned into '
+              message:
+                  'A custom arrowBuilder — the path is unioned into '
                   'the bubble, so the border and shadow stay continuous.',
               triggers: const <HintTrigger>{HintTrigger.tap},
               child: const Chip(
@@ -95,7 +102,8 @@ class AnimationsSection extends StatelessWidget {
 
 /// What each transition looks like, shown in a bubble using it.
 const Map<HintTransition, String> _transitionBlurb = <HintTransition, String>{
-  HintTransition.scale: 'The default: fade plus a small scale out of the '
+  HintTransition.scale:
+      'The default: fade plus a small scale out of the '
       'caret.',
   HintTransition.fade: 'Opacity only — the quietest option.',
   HintTransition.pop: 'Overshoots slightly before settling.',

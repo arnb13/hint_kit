@@ -27,12 +27,12 @@ void main() {
 
     test('grows from the correct edge for every side', () {
       Rect boundsFor(HintSide side) => buildBubblePath(
-            rect: rect,
-            borderRadius: radius,
-            side: side,
-            arrowFraction: 0.5,
-            arrowSize: arrow,
-          ).getBounds();
+        rect: rect,
+        borderRadius: radius,
+        side: side,
+        arrowFraction: 0.5,
+        arrowSize: arrow,
+      ).getBounds();
 
       expect(boundsFor(HintSide.top).bottom, greaterThan(rect.bottom));
       expect(boundsFor(HintSide.bottom).top, lessThan(rect.top));
@@ -159,8 +159,9 @@ void main() {
       expect(find.text('Check in here'), findsOneWidget);
     });
 
-    testWidgets('renders a title above the message',
-        (WidgetTester tester) async {
+    testWidgets('renders a title above the message', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         harness(bubble(side: HintSide.top, title: 'Shift required')),
       );
@@ -169,13 +170,15 @@ void main() {
       expect(titleY.dy, lessThan(messageY.dy));
     });
 
-    testWidgets('wraps rather than clipping at maxWidth',
-        (WidgetTester tester) async {
+    testWidgets('wraps rather than clipping at maxWidth', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         harness(
           bubble(
             side: HintSide.top,
-            message: 'A rather long hint message that has to wrap onto '
+            message:
+                'A rather long hint message that has to wrap onto '
                 'several lines to fit inside the bubble.',
           ),
         ),
@@ -203,14 +206,14 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('asserts when given neither title nor message',
-        (WidgetTester tester) async {
+    testWidgets('asserts when given neither title nor message', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         harness(
           Builder(
-            builder: (BuildContext context) => HintBubbleContent(
-              theme: HintThemeData.resolve(context),
-            ),
+            builder: (BuildContext context) =>
+                HintBubbleContent(theme: HintThemeData.resolve(context)),
           ),
         ),
       );
@@ -224,21 +227,21 @@ void main() {
     const Size arrow = Size(20, 12);
 
     Path curved(HintSide side, {double fraction = 0.5}) => buildBubblePath(
-          rect: rect,
-          borderRadius: radius,
-          side: side,
-          arrowFraction: fraction,
-          arrowSize: arrow,
-          arrowShape: HintArrowShape.curved,
-        );
+      rect: rect,
+      borderRadius: radius,
+      side: side,
+      arrowFraction: fraction,
+      arrowSize: arrow,
+      arrowShape: HintArrowShape.curved,
+    );
 
     Path triangle(HintSide side, {double fraction = 0.5}) => buildBubblePath(
-          rect: rect,
-          borderRadius: radius,
-          side: side,
-          arrowFraction: fraction,
-          arrowSize: arrow,
-        );
+      rect: rect,
+      borderRadius: radius,
+      side: side,
+      arrowFraction: fraction,
+      arrowSize: arrow,
+    );
 
     test('occupies exactly the same box as the triangle', () {
       // Switching shapes must never move the bubble, so the two silhouettes
@@ -273,8 +276,9 @@ void main() {
     });
 
     test('is a single closed contour', () {
-      final List<PathMetric> metrics =
-          curved(HintSide.top).computeMetrics().toList();
+      final List<PathMetric> metrics = curved(HintSide.top)
+          .computeMetrics()
+          .toList();
       expect(metrics.length, 1);
       expect(metrics.single.isClosed, isTrue);
     });
@@ -438,18 +442,19 @@ void main() {
       // Release behaviour: the assert fires in debug, and the shape still
       // draws rather than vanishing.
       Path build() => buildBubblePath(
-            rect: const Rect.fromLTWH(0, 0, 100, 50),
-            borderRadius: BorderRadius.zero,
-            side: HintSide.top,
-            arrowFraction: 0.5,
-            arrowSize: const Size(20, 10),
-            arrowShape: HintArrowShape.custom,
-          );
+        rect: const Rect.fromLTWH(0, 0, 100, 50),
+        borderRadius: BorderRadius.zero,
+        side: HintSide.top,
+        arrowFraction: 0.5,
+        arrowSize: const Size(20, 10),
+        arrowShape: HintArrowShape.custom,
+      );
       expect(build, throwsAssertionError);
     });
 
-    testWidgets('a themed builder reaches the painter',
-        (WidgetTester tester) async {
+    testWidgets('a themed builder reaches the painter', (
+      WidgetTester tester,
+    ) async {
       // What it *looks* like is the golden's job; this asserts only that the
       // theme's builder is the one the painter calls.
       int calls = 0;
