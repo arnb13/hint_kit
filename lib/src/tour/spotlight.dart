@@ -249,9 +249,7 @@ class _ScrimPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
-          // withAlpha rather than withValues: the latter needs Flutter 3.27,
-          // and the package supports 3.24.
-          ..color = color.withAlpha((255 * (1 - t) * 0.6).round()),
+          ..color = color.withValues(alpha: (1 - t) * 0.6),
       );
     }
   }
@@ -353,14 +351,11 @@ class _SpotlightHitTestBlocker extends SingleChildRenderObjectWidget {
 class RenderSpotlightBlocker extends RenderProxyBox {
   /// Creates a blocker for the given hole.
   RenderSpotlightBlocker({
-    required Rect holeRect,
-    required SpotlightShape shape,
-    required BorderRadius borderRadius,
-    required bool passthrough,
-  })  : _holeRect = holeRect,
-        _shape = shape,
-        _borderRadius = borderRadius,
-        _passthrough = passthrough;
+    required this._holeRect,
+    required this._shape,
+    required this._borderRadius,
+    required this._passthrough,
+  });
 
   Rect _holeRect;
   SpotlightShape _shape;

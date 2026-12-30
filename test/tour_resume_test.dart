@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hint_kit/hint_kit.dart';
 import 'package:hint_kit/testing.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A three-step tour whose targets are all on one screen.
 ///

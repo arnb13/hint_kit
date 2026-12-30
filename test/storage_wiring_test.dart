@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hint_kit/hint_kit.dart';
 import 'package:hint_kit/testing.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Collects what the package says on [debugPrint] while [body] runs.
 Future<List<String>> captureDebugPrint(Future<void> Function() body) async {

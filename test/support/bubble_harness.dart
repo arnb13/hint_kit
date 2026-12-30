@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:hint_kit/hint_kit.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Wraps [child] in the minimum needed to paint a bubble deterministically.
 ///

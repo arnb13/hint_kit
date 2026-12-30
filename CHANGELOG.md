@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0
+
+- **Breaking:** built on [`material_ui`](https://pub.dev/packages/material_ui) instead of the deprecated `package:flutter/material.dart`. `HintThemeData` now goes in `material_ui`'s `ThemeData.extensions`.
+- **Breaking:** requires Flutter 3.47 and Dart 3.13.
+- To migrate, move your app to `material_ui` first (`dart fix --apply --code=migrate_design_widgets`). No hint_kit names changed. Apps still on `package:flutter/material.dart` should stay on 1.x.
+
 ## 1.3.1
 
 - Fixed crashes when a `HintTarget` mounts mid-tour: inside a scroll view, or in a tour with no declared length ([#1](https://github.com/arnb13/hint_kit/issues/1)).

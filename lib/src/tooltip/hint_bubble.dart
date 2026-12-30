@@ -3,7 +3,7 @@ library;
 
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../core/hint_arrow.dart';
 import '../core/hint_side.dart';

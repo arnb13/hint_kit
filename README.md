@@ -6,7 +6,7 @@
 
 Flutter toolkit for **tooltips, persistent hints, and guided tours** using one overlay engine, placement resolver, theme, and controller pattern.
 
-It supports disabled widgets, route-spanning tours, real spotlight passthrough, reusable themes, animations, persistence, localization, analytics, and accessibility — with **zero runtime dependencies**.
+It supports disabled widgets, route-spanning tours, real spotlight passthrough, reusable themes, animations, persistence, localization, analytics, and accessibility.
 
 ## Screenshots
 
@@ -37,13 +37,13 @@ Every one of these is the example app on a device — nothing is mocked up. Run 
 - 🌍 **Localization** — custom labels and progress formatting.
 - 📊 **Analytics** — app-wide hint and tour observer.
 - ♿ **Accessibility** — bubbles spoken as live regions, focus handling, text scaling, high contrast, reduced motion, and Esc support.
-- 📦 **Zero dependencies** — pure Flutter.
+- 📦 **Light** — `material_ui` is the only dependency.
 
 ## Install
 
 ```yaml
 dependencies:
-  hint_kit: ^1.3.1
+  hint_kit: ^2.0.0
 ```
 
 or:
@@ -55,6 +55,8 @@ flutter pub add hint_kit
 ```dart
 import 'package:hint_kit/hint_kit.dart';
 ```
+
+Still importing `package:flutter/material.dart`? Stay on `hint_kit: ^1.3.1` until your app moves to [`material_ui`](https://pub.dev/packages/material_ui).
 
 ## Quick start
 
@@ -277,8 +279,8 @@ Beacon(
 
 ## Requirements
 
-- Flutter **3.24+**
-- Dart **3.5+**
+- Flutter **3.47+**
+- Dart **3.13+**
 - Android, iOS, web, macOS, Windows, Linux
 
 ## Notes

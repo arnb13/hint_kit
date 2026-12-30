@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hint_kit/hint_kit.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<void> pumpBeacon(
   WidgetTester tester,

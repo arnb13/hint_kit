@@ -1,7 +1,7 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/hint_arrow.dart';
 import '../core/hint_transition.dart';
@@ -10,7 +10,9 @@ import 'hint_preset.dart';
 /// Visual configuration shared by tooltips, hints and tour step cards.
 ///
 /// [HintThemeData] is a [ThemeExtension], so the usual place to configure it
-/// app-wide is on [ThemeData.extensions]:
+/// app-wide is on [ThemeData.extensions]. Both are the `material_ui` classes:
+/// the ones in the deprecated `package:flutter/material.dart` are different
+/// types, and an app still on those should use hint_kit 1.x.
 ///
 /// ```dart
 /// MaterialApp(
@@ -819,11 +821,7 @@ class ResolvedHintTheme {
   /// [HintThemeData.scrimOpacity] or from the alpha of a colour.
   ///
   /// Reading it back is what a "how dark is the tour?" control binds to.
-  ///
-  /// `Color.a` supersedes `.alpha`, but only from Flutter 3.27; the package
-  /// supports 3.24, so the deprecated accessor stays until the floor moves.
-  // ignore: deprecated_member_use
-  double get scrimOpacity => scrimColor.alpha / 255;
+  double get scrimOpacity => scrimColor.a;
 
   /// See [HintThemeData.scrimBlur].
   double get scrimBlur => _data.scrimBlur ?? 0;

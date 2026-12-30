@@ -2,7 +2,7 @@
 /// @docImport '../tour/hint_target.dart';
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/hint_arrow.dart';
 import '../core/hint_transition.dart';

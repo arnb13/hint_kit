@@ -13,8 +13,7 @@ typedef TourProgressBuilder = String Function(int step, int length);
 
 /// The words on the default tour step card.
 ///
-/// The package ships no translations — it has zero dependencies, which rules
-/// out `intl` and generated ARB lookups. Instead every string on the card is a
+/// The package ships no translations and no lookup of its own. Instead every string on the card is a
 /// value you supply, so it can come from whatever localisation your app
 /// already has:
 ///

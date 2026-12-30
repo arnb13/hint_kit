@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hint_kit/hint_kit.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pumps a probe under a [MaterialApp] and hands back the resolved theme.
 Future<ResolvedHintTheme> resolveIn(
@@ -17,7 +17,7 @@ Future<ResolvedHintTheme> resolveIn(
         brightness: brightness,
         colorSchemeSeed: seed,
         extensions: <ThemeExtension<dynamic>>[
-          if (extension != null) extension,
+          ?extension,
         ],
       ),
       home: Builder(

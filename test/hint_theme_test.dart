@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hint_kit/hint_kit.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pumps a probe widget under a [MaterialApp] with the given theme and hands
 /// the resolved hint theme to [onResolved].
@@ -16,7 +16,7 @@ Future<void> pumpResolved(
       theme: ThemeData(
         brightness: brightness,
         extensions: <ThemeExtension<dynamic>>[
-          if (extension != null) extension,
+          ?extension,
         ],
       ),
       home: Builder(
