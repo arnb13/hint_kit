@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hint_kit/hint_kit.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Records everything it is told, in order.
 class RecordingObserver extends HintObserver {
@@ -40,11 +40,7 @@ class CountingStorage extends InMemoryTourStorage {
   }
 }
 
-Future<void> pumpHint(
-  WidgetTester tester,
-  Widget hint, {
-  Key? appKey,
-}) async {
+Future<void> pumpHint(WidgetTester tester, Widget hint, {Key? appKey}) async {
   await tester.pumpWidget(
     MaterialApp(
       key: appKey,
@@ -96,8 +92,9 @@ void main() {
       expect(observer.events, <String>['show:check-in', 'dismiss:check-in']);
     });
 
-    testWidgets('carries the trigger that opened the hint',
-        (WidgetTester tester) async {
+    testWidgets('carries the trigger that opened the hint', (
+      WidgetTester tester,
+    ) async {
       await pumpHint(
         tester,
         const Hint(
@@ -114,8 +111,9 @@ void main() {
       expect(observer.shown.single.id, isNull);
     });
 
-    testWidgets('falls back to the hint text when there is no id',
-        (WidgetTester tester) async {
+    testWidgets('falls back to the hint text when there is no id', (
+      WidgetTester tester,
+    ) async {
       await pumpHint(
         tester,
         const Hint(
@@ -127,8 +125,9 @@ void main() {
       expect(observer.events, contains('show:Check in'));
     });
 
-    testWidgets('a removed observer hears nothing more',
-        (WidgetTester tester) async {
+    testWidgets('a removed observer hears nothing more', (
+      WidgetTester tester,
+    ) async {
       HintRegistry.instance.removeObserver(observer);
       await pumpHint(
         tester,
@@ -141,8 +140,9 @@ void main() {
       expect(observer.events, isEmpty);
     });
 
-    testWidgets('reports the whole tour lifecycle',
-        (WidgetTester tester) async {
+    testWidgets('reports the whole tour lifecycle', (
+      WidgetTester tester,
+    ) async {
       final TourController tour = TourController();
       addTearDown(tour.dispose);
       await tester.pumpWidget(
@@ -190,22 +190,23 @@ void main() {
   });
 
   group('showOnce', () {
-    testWidgets('shows the first time and never again',
-        (WidgetTester tester) async {
+    testWidgets('shows the first time and never again', (
+      WidgetTester tester,
+    ) async {
       Widget build(String key) => MaterialApp(
-            debugShowCheckedModeBanner: false,
-            home: Scaffold(
-              body: Center(
-                child: Hint(
-                  key: ValueKey<String>(key),
-                  showOnce: 'payslip-tip',
-                  triggers: const <HintTrigger>{HintTrigger.onAppear},
-                  message: 'Payslips live here now',
-                  child: const SizedBox(width: 60, height: 30),
-                ),
-              ),
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: Center(
+            child: Hint(
+              key: ValueKey<String>(key),
+              showOnce: 'payslip-tip',
+              triggers: const <HintTrigger>{HintTrigger.onAppear},
+              message: 'Payslips live here now',
+              child: const SizedBox(width: 60, height: 30),
             ),
-          );
+          ),
+        ),
+      );
 
       await tester.pumpWidget(build('first'));
       await tester.pumpAndSettle();
@@ -251,8 +252,9 @@ void main() {
       expect(controller.isShown, isFalse);
     });
 
-    testWidgets('records the key once, as the bubble opens',
-        (WidgetTester tester) async {
+    testWidgets('records the key once, as the bubble opens', (
+      WidgetTester tester,
+    ) async {
       final CountingStorage storage = CountingStorage();
       HintRegistry.instance.storage = storage;
       await pumpHint(
@@ -268,22 +270,23 @@ void main() {
       expect(await storage.isCompleted('tip'), isTrue);
     });
 
-    testWidgets('resetShowOnce lets it appear again',
-        (WidgetTester tester) async {
+    testWidgets('resetShowOnce lets it appear again', (
+      WidgetTester tester,
+    ) async {
       Widget build(String key) => MaterialApp(
-            debugShowCheckedModeBanner: false,
-            home: Scaffold(
-              body: Center(
-                child: Hint(
-                  key: ValueKey<String>(key),
-                  showOnce: 'tip',
-                  triggers: const <HintTrigger>{HintTrigger.onAppear},
-                  message: 'Once',
-                  child: const SizedBox(width: 60, height: 30),
-                ),
-              ),
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: Center(
+            child: Hint(
+              key: ValueKey<String>(key),
+              showOnce: 'tip',
+              triggers: const <HintTrigger>{HintTrigger.onAppear},
+              message: 'Once',
+              child: const SizedBox(width: 60, height: 30),
             ),
-          );
+          ),
+        ),
+      );
 
       await tester.pumpWidget(build('a'));
       await tester.pumpAndSettle();
@@ -295,8 +298,9 @@ void main() {
       expect(find.text('Once'), findsOneWidget);
     });
 
-    testWidgets('resetShowOnce re-arms a hint that is still on screen',
-        (WidgetTester tester) async {
+    testWidgets('resetShowOnce re-arms a hint that is still on screen', (
+      WidgetTester tester,
+    ) async {
       final HintController controller = HintController();
       addTearDown(controller.dispose);
       await pumpHint(
@@ -328,8 +332,9 @@ void main() {
       expect(find.text('Once'), findsOneWidget);
     });
 
-    testWidgets('a reset for another key leaves this hint blocked',
-        (WidgetTester tester) async {
+    testWidgets('a reset for another key leaves this hint blocked', (
+      WidgetTester tester,
+    ) async {
       final HintController controller = HintController();
       addTearDown(controller.dispose);
       await pumpHint(
@@ -359,19 +364,19 @@ void main() {
       final HintController controller = HintController();
       addTearDown(controller.dispose);
       Widget build(String showOnce) => MaterialApp(
-            debugShowCheckedModeBanner: false,
-            home: Scaffold(
-              body: Center(
-                child: Hint(
-                  controller: controller,
-                  showOnce: showOnce,
-                  triggers: const <HintTrigger>{HintTrigger.manual},
-                  message: 'Once',
-                  child: const SizedBox(width: 60, height: 30),
-                ),
-              ),
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: Center(
+            child: Hint(
+              controller: controller,
+              showOnce: showOnce,
+              triggers: const <HintTrigger>{HintTrigger.manual},
+              message: 'Once',
+              child: const SizedBox(width: 60, height: 30),
             ),
-          );
+          ),
+        ),
+      );
 
       await tester.pumpWidget(build('first-key'));
       controller.show();
@@ -388,8 +393,9 @@ void main() {
       expect(find.text('Once'), findsOneWidget);
     });
 
-    testWidgets('a hint without a key is never blocked',
-        (WidgetTester tester) async {
+    testWidgets('a hint without a key is never blocked', (
+      WidgetTester tester,
+    ) async {
       await pumpHint(
         tester,
         const Hint(
@@ -433,8 +439,9 @@ void main() {
       expect(await storage.isCompleted('onboarding'), isFalse);
     });
 
-    testWidgets('drives a tour like any other storage',
-        (WidgetTester tester) async {
+    testWidgets('drives a tour like any other storage', (
+      WidgetTester tester,
+    ) async {
       final Map<String, bool> store = <String, bool>{'onboarding': true};
       final TourController tour = TourController(
         storage: CallbackTourStorage(

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hint_kit/hint_kit.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pumps a probe widget under a [MaterialApp] with the given theme and hands
 /// the resolved hint theme to [onResolved].
@@ -15,9 +15,7 @@ Future<void> pumpResolved(
     MaterialApp(
       theme: ThemeData(
         brightness: brightness,
-        extensions: <ThemeExtension<dynamic>>[
-          if (extension != null) extension,
-        ],
+        extensions: <ThemeExtension<dynamic>>[?extension],
       ),
       home: Builder(
         builder: (BuildContext context) {
@@ -259,8 +257,9 @@ void main() {
       expect(resolved.gap, resolved.arrowSize.height + 4);
     });
 
-    testWidgets('the theme extension beats the defaults',
-        (WidgetTester t) async {
+    testWidgets('the theme extension beats the defaults', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme resolved;
       await pumpResolved(
         t,
@@ -272,8 +271,9 @@ void main() {
       expect(resolved.maxWidth, 280);
     });
 
-    testWidgets('the per-instance override beats the extension',
-        (WidgetTester t) async {
+    testWidgets('the per-instance override beats the extension', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme resolved;
       await pumpResolved(
         t,
@@ -301,13 +301,11 @@ void main() {
   });
 
   group('derived defaults', () {
-    testWidgets('read as a raised surface in light mode',
-        (WidgetTester t) async {
+    testWidgets('read as a raised surface in light mode', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme resolved;
-      await pumpResolved(
-        t,
-        onResolved: (ResolvedHintTheme r) => resolved = r,
-      );
+      await pumpResolved(t, onResolved: (ResolvedHintTheme r) => resolved = r);
       expect(resolved.isDark, isFalse);
       expect(
         resolved.backgroundColor.computeLuminance(),
@@ -331,19 +329,18 @@ void main() {
       );
     });
 
-    testWidgets('text styles inherit the foreground colour',
-        (WidgetTester t) async {
+    testWidgets('text styles inherit the foreground colour', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme resolved;
-      await pumpResolved(
-        t,
-        onResolved: (ResolvedHintTheme r) => resolved = r,
-      );
+      await pumpResolved(t, onResolved: (ResolvedHintTheme r) => resolved = r);
       expect(resolved.titleStyle.color, resolved.foregroundColor);
       expect(resolved.messageStyle.color, resolved.foregroundColor);
     });
 
-    testWidgets('an explicit text colour is not overwritten',
-        (WidgetTester t) async {
+    testWidgets('an explicit text colour is not overwritten', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme resolved;
       await pumpResolved(
         t,
@@ -368,13 +365,11 @@ void main() {
       expect(resolved.arrowInset, 20 + 8);
     });
 
-    testWidgets('the arrow is a triangle unless asked otherwise',
-        (WidgetTester t) async {
+    testWidgets('the arrow is a triangle unless asked otherwise', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme resolved;
-      await pumpResolved(
-        t,
-        onResolved: (ResolvedHintTheme r) => resolved = r,
-      );
+      await pumpResolved(t, onResolved: (ResolvedHintTheme r) => resolved = r);
       expect(resolved.arrowShape, HintArrowShape.triangle);
     });
 
@@ -388,8 +383,9 @@ void main() {
       expect(resolved.arrowShape, HintArrowShape.curved);
     });
 
-    testWidgets('a per-instance arrow shape beats the app theme',
-        (WidgetTester t) async {
+    testWidgets('a per-instance arrow shape beats the app theme', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme resolved;
       await pumpResolved(
         t,
@@ -400,8 +396,9 @@ void main() {
       expect(resolved.arrowShape, HintArrowShape.triangle);
     });
 
-    testWidgets('the arrow shape does not change the gap',
-        (WidgetTester t) async {
+    testWidgets('the arrow shape does not change the gap', (
+      WidgetTester t,
+    ) async {
       // Both shapes fill the same box, so the bubble must not move when the
       // shape changes.
       late ResolvedHintTheme straight;
@@ -433,8 +430,9 @@ void main() {
       expect(resolved.arrowInset, 3);
     });
 
-    testWidgets('reverse duration falls back to the forward one',
-        (WidgetTester t) async {
+    testWidgets('reverse duration falls back to the forward one', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme resolved;
       await pumpResolved(
         t,
@@ -451,8 +449,9 @@ void main() {
   });
 
   group('the tour scrim', () {
-    testWidgets('is heavy by default, and heavier still in dark mode',
-        (WidgetTester t) async {
+    testWidgets('is heavy by default, and heavier still in dark mode', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme light;
       await pumpResolved(t, onResolved: (ResolvedHintTheme r) => light = r);
       expect(light.scrimOpacity, greaterThan(0.85));
@@ -469,8 +468,9 @@ void main() {
       expect(dark.scrimOpacity, greaterThan(light.scrimOpacity));
     });
 
-    testWidgets('a colour sets the dim through its own alpha',
-        (WidgetTester t) async {
+    testWidgets('a colour sets the dim through its own alpha', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme resolved;
       await pumpResolved(
         t,
@@ -481,8 +481,9 @@ void main() {
       expect(resolved.scrimOpacity, closeTo(0.5, 0.01));
     });
 
-    testWidgets('scrimOpacity replaces the alpha and keeps the hue',
-        (WidgetTester t) async {
+    testWidgets('scrimOpacity replaces the alpha and keeps the hue', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme resolved;
       await pumpResolved(
         t,
@@ -497,8 +498,9 @@ void main() {
       expect(resolved.scrimColor, const Color(0xE61B2A4A));
     });
 
-    testWidgets('scrimOpacity alone dims the default colour',
-        (WidgetTester t) async {
+    testWidgets('scrimOpacity alone dims the default colour', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme resolved;
       await pumpResolved(
         t,
@@ -537,8 +539,9 @@ void main() {
       expect(low.scrimOpacity, 0);
     });
 
-    testWidgets('it applies over a preset\'s scrim too',
-        (WidgetTester t) async {
+    testWidgets('it applies over a preset\'s scrim too', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme preset;
       await pumpResolved(
         t,
@@ -560,8 +563,9 @@ void main() {
       expect(dimmed.scrimColor, preset.scrimColor.withAlpha(102));
     });
 
-    testWidgets('a per-instance opacity beats the app-wide one',
-        (WidgetTester t) async {
+    testWidgets('a per-instance opacity beats the app-wide one', (
+      WidgetTester t,
+    ) async {
       late ResolvedHintTheme resolved;
       await pumpResolved(
         t,

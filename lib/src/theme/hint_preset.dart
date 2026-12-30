@@ -2,7 +2,7 @@
 /// @docImport '../tour/hint_target.dart';
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/hint_arrow.dart';
 import '../core/hint_transition.dart';
@@ -207,10 +207,12 @@ HintThemeData hintPresetData(HintPreset preset, ThemeData theme) {
       );
 
     case HintPreset.contrast:
-      final Color fill =
-          isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
-      final Color ink =
-          isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
+      final Color fill = isDark
+          ? const Color(0xFFFFFFFF)
+          : const Color(0xFF000000);
+      final Color ink = isDark
+          ? const Color(0xFF000000)
+          : const Color(0xFFFFFFFF);
       return HintThemeData(
         backgroundColor: fill,
         foregroundColor: ink,
@@ -312,10 +314,12 @@ HintThemeData hintPresetData(HintPreset preset, ThemeData theme) {
       return HintThemeData(
         // Translucent on purpose: an opaque fill would hide the blur that is
         // the whole design.
-        backgroundColor:
-            isDark ? const Color(0xB218181C) : const Color(0xC0FFFFFF),
-        foregroundColor:
-            isDark ? const Color(0xFFF2F3F7) : const Color(0xFF14161A),
+        backgroundColor: isDark
+            ? const Color(0xB218181C)
+            : const Color(0xC0FFFFFF),
+        foregroundColor: isDark
+            ? const Color(0xFFF2F3F7)
+            : const Color(0xFF14161A),
         // A light hairline reads as the lit edge of a pane of glass.
         borderColor: isDark ? const Color(0x40FFFFFF) : const Color(0x59FFFFFF),
         borderWidth: 1,
@@ -339,10 +343,12 @@ HintThemeData hintPresetData(HintPreset preset, ThemeData theme) {
       return HintThemeData(
         // systemBackground / systemGray6, near enough: a popover on iOS is a
         // panel in the page's own colours, not an inverted chip.
-        backgroundColor:
-            isDark ? const Color(0xFF2C2C2E) : const Color(0xFFFFFFFF),
-        foregroundColor:
-            isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
+        backgroundColor: isDark
+            ? const Color(0xFF2C2C2E)
+            : const Color(0xFFFFFFFF),
+        foregroundColor: isDark
+            ? const Color(0xFFFFFFFF)
+            : const Color(0xFF000000),
         borderColor: isDark ? const Color(0x33FFFFFF) : const Color(0x1F000000),
         borderWidth: 0.5,
         borderRadius: const BorderRadius.all(Radius.circular(13)),
@@ -369,8 +375,7 @@ HintThemeData hintPresetData(HintPreset preset, ThemeData theme) {
         TargetPlatform.android ||
         TargetPlatform.fuchsia ||
         TargetPlatform.linux ||
-        TargetPlatform.windows =>
-          HintPreset.material,
+        TargetPlatform.windows => HintPreset.material,
       };
       return hintPresetData(resolved, theme);
   }

@@ -51,7 +51,7 @@ class TourController extends ChangeNotifier {
   /// [HintRegistry.storage]. Passing the same instance to both is the usual
   /// answer; hint_kit says so in debug when only one of the two is set.
   TourController({TourStorage? storage, this.onStepChanged, this.onEnd})
-      : _storage = storage {
+    : _storage = storage {
     if (storage != null) {
       debugNoteExplicitTourStorage();
     }
@@ -82,6 +82,7 @@ class TourController extends ChangeNotifier {
   String? _activeTour;
   int _index = 0;
   int _length = 0;
+  bool _disposed = false;
 
   /// notifyListeners is protected; this lets the package-internal helpers at
   /// the bottom of this file reach it.
@@ -116,7 +117,8 @@ class TourController extends ChangeNotifier {
   ///
   /// Does nothing when [TourStorage.isCompleted] reports the tour is done,
   /// unless [force] is set — which is what a "replay the tour" button wants.
-  /// Also does nothing when the same tour is already running.
+  /// Also does nothing when the same tour is already running. A *different*
+  /// tour that is running is cancelled first, and reported to [onEnd] as such.
   ///
   /// With [resume], the tour picks up at the step it had reached when it was
   /// last interrupted, instead of at the beginning:
@@ -150,12 +152,17 @@ class TourController extends ChangeNotifier {
       return;
     }
     final int start = resume ? await _resumeIndex(tour) : 0;
+    // Storage is asynchronous, so the world may have moved on: the controller
+    // can be gone, or a second tap on "Start" can have got here first.
+    if (_disposed || _activeTour == tour) {
+      return;
+    }
+    cancel();
     _activeTour = tour;
     _index = start;
     _length = _stepCountFor?.call(tour) ?? 0;
-    notifyListeners();
     HintRegistry.instance.notifyTourStarted(tour);
-    _stepChanged(tour);
+    _moved(tour);
   }
 
   /// Where a resumed [tour] should pick up.
@@ -202,8 +209,7 @@ class TourController extends ChangeNotifier {
       return;
     }
     _index++;
-    notifyListeners();
-    _stepChanged(tour);
+    _moved(tour);
   }
 
   /// Moves back one step. A no-op on the first step.
@@ -213,8 +219,7 @@ class TourController extends ChangeNotifier {
       return;
     }
     _index--;
-    notifyListeners();
-    _stepChanged(tour);
+    _moved(tour);
   }
 
   /// Ends the tour early and records it as completed.
@@ -250,16 +255,32 @@ class TourController extends ChangeNotifier {
     HintRegistry.instance.notifyTourEnded(tour, reason);
   }
 
-  /// Announces the current step to the callback and to every observer, and
-  /// records the position so the tour can be resumed.
+  /// Announces the current step to listeners, the callback and every observer,
+  /// and records the position so the tour can be resumed.
   ///
   /// One place, so an app-wide observer, a per-controller callback and the
   /// saved position can never disagree about which step is showing.
-  void _stepChanged(String tour) {
-    onStepChanged?.call(tour, _index);
-    HintRegistry.instance.notifyTourStep(tour, _index);
+  ///
+  /// Any of those may move or end the tour from inside its callback. Whoever
+  /// did so has already announced the newer state, so the rest of this
+  /// announcement would be stale and is dropped.
+  void _moved(String tour) {
+    final int index = _index;
+    bool stale() => _disposed || _activeTour != tour || _index != index;
+    notifyListeners();
+    if (stale()) {
+      return;
+    }
+    onStepChanged?.call(tour, index);
+    if (stale()) {
+      return;
+    }
+    HintRegistry.instance.notifyTourStep(tour, index);
+    if (stale()) {
+      return;
+    }
     // Fire and forget: a tour must not wait on storage to advance.
-    unawaited(storage.saveIndex(tour, _index));
+    unawaited(storage.saveIndex(tour, index));
   }
 
   /// Jumps straight to [index] of the running tour.
@@ -276,13 +297,18 @@ class TourController extends ChangeNotifier {
       return;
     }
     _index = clamped;
-    notifyListeners();
-    _stepChanged(tour);
+    _moved(tour);
   }
 
   /// Set by the [TourScope] so the controller can ask how many steps a tour
   /// has without holding a reference to any widget.
   int Function(String tour)? _stepCountFor;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   @override
   String toString() =>
@@ -303,18 +329,27 @@ void bindTourStepCounter(
 
 /// Updates the running tour's step count as targets register or deregister.
 ///
-/// Keeps [TourController.index] inside the new range, and ends a tour whose
-/// last target has gone away.
-void updateTourLength(TourController controller, int length) {
-  if (controller._activeTour == null || controller._length == length) {
+/// [index] is where the step on screen sits among the new steps; it moves when
+/// a step before it opts out. Either way the position is kept
+/// inside the new range.
+void updateTourSteps(
+  TourController controller, {
+  required int length,
+  required int index,
+}) {
+  final String? tour = controller._activeTour;
+  if (tour == null ||
+      (controller._length == length && controller._index == index)) {
     return;
   }
   controller._length = length;
   if (length == 0) {
     return;
   }
-  if (controller._index > length - 1) {
-    controller._index = length - 1;
+  final int clamped = index > length - 1 ? length - 1 : index;
+  if (clamped != controller._index) {
+    controller._index = clamped;
+    unawaited(controller.storage.saveIndex(tour, clamped));
   }
   controller._notify();
 }

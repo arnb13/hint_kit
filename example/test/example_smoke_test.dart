@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hint_kit/hint_kit.dart';
 import 'package:hint_kit_example/main.dart';
@@ -14,8 +14,9 @@ Future<void> settle(WidgetTester tester, [int frames = 10]) async {
 }
 
 void main() {
-  testWidgets('the example builds and its sections are present',
-      (WidgetTester tester) async {
+  testWidgets('the example builds and its sections are present', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const ExampleApp());
     await settle(tester);
     expect(find.text('hint_kit'), findsWidgets);
@@ -24,8 +25,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the disabled check-in button still explains itself',
-      (WidgetTester tester) async {
+  testWidgets('the disabled check-in button still explains itself', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const ExampleApp());
     await settle(tester);
 
@@ -41,8 +43,9 @@ void main() {
     expect(find.text('You need an active shift to check in'), findsOneWidget);
   });
 
-  testWidgets('the tour runs across four steps and two routes',
-      (WidgetTester tester) async {
+  testWidgets('the tour runs across four steps and two routes', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const ExampleApp());
     await settle(tester);
 

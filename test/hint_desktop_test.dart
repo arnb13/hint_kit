@@ -1,9 +1,9 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hint_kit/hint_kit.dart';
 import 'package:hint_kit/testing.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pumps [hint] centred in a fixed-size app.
 Future<void> pumpHint(WidgetTester tester, Widget hint) async {
@@ -31,8 +31,9 @@ void main() {
   setUp(resetHintKit);
 
   group('secondaryTap', () {
-    testWidgets('a right-click opens and the next one closes',
-        (WidgetTester tester) async {
+    testWidgets('a right-click opens and the next one closes', (
+      WidgetTester tester,
+    ) async {
       await pumpHint(
         tester,
         const Hint(
@@ -62,8 +63,9 @@ void main() {
       expect(find.text('Right-clicked'), findsNothing);
     });
 
-    testWidgets('a primary click does not open it',
-        (WidgetTester tester) async {
+    testWidgets('a primary click does not open it', (
+      WidgetTester tester,
+    ) async {
       await pumpHint(
         tester,
         const Hint(
@@ -77,8 +79,9 @@ void main() {
       expect(find.text('Right-clicked'), findsNothing);
     });
 
-    testWidgets('a right-click does not open a tap hint',
-        (WidgetTester tester) async {
+    testWidgets('a right-click does not open a tap hint', (
+      WidgetTester tester,
+    ) async {
       await pumpHint(
         tester,
         const Hint(
@@ -97,8 +100,9 @@ void main() {
       expect(find.text('Tapped'), findsNothing);
     });
 
-    testWidgets('the observer is told which button opened it',
-        (WidgetTester tester) async {
+    testWidgets('the observer is told which button opened it', (
+      WidgetTester tester,
+    ) async {
       final RecordingHintObserver observer = RecordingHintObserver();
       HintRegistry.instance.addObserver(observer);
       await pumpHint(
@@ -153,8 +157,8 @@ void main() {
         final TestGesture pointer = await mouse(tester);
         await pointer.moveTo(tester.getCenter(find.byType(_CursorChild)));
         await tester.pumpAndSettle();
-        final MouseCursor? cursor =
-            RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1);
+        final MouseCursor? cursor = RendererBinding.instance.mouseTracker
+            .debugDeviceActiveCursor(1);
         await pointer.removePointer();
         await tester.pump();
         return cursor;
@@ -169,8 +173,9 @@ void main() {
   });
 
   group('followPointer', () {
-    testWidgets('anchors the bubble to the cursor, not the target',
-        (WidgetTester tester) async {
+    testWidgets('anchors the bubble to the cursor, not the target', (
+      WidgetTester tester,
+    ) async {
       await pumpHint(
         tester,
         const Hint(
@@ -199,8 +204,9 @@ void main() {
       );
     });
 
-    testWidgets('falls back to the target with no pointer',
-        (WidgetTester tester) async {
+    testWidgets('falls back to the target with no pointer', (
+      WidgetTester tester,
+    ) async {
       final HintController controller = HintController();
       addTearDown(controller.dispose);
       await pumpHint(
@@ -222,8 +228,9 @@ void main() {
       expect((bubble.dx - target.center.dx).abs(), lessThan(20));
     });
 
-    testWidgets('stays on screen at the edge of the overlay',
-        (WidgetTester tester) async {
+    testWidgets('stays on screen at the edge of the overlay', (
+      WidgetTester tester,
+    ) async {
       await pumpHint(
         tester,
         const Hint(
@@ -273,8 +280,9 @@ void main() {
       return resolved;
     }
 
-    testWidgets('swaps in the contrast design when the platform asks',
-        (WidgetTester tester) async {
+    testWidgets('swaps in the contrast design when the platform asks', (
+      WidgetTester tester,
+    ) async {
       final ResolvedHintTheme normal = await resolve(
         tester,
         highContrast: false,
@@ -310,8 +318,9 @@ void main() {
       );
     });
 
-    testWidgets('explicit fields still win over it',
-        (WidgetTester tester) async {
+    testWidgets('explicit fields still win over it', (
+      WidgetTester tester,
+    ) async {
       final ResolvedHintTheme resolved = await resolve(
         tester,
         highContrast: true,

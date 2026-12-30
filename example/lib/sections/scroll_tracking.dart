@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hint_kit/hint_kit.dart';
 
 import '../section_header.dart';
@@ -15,7 +15,8 @@ class ScrollTrackingSection extends StatelessWidget {
       children: <Widget>[
         SectionHeader(
           title: 'Inside a scroll view',
-          body: 'The bubble tracks its target through the scroll at the '
+          body:
+              'The bubble tracks its target through the scroll at the '
               'layer level. Open it, then scroll.',
         ),
         Hint(

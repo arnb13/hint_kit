@@ -3,8 +3,8 @@ library;
 
 /// Remembers which tours a user has already seen.
 ///
-/// The package has zero runtime dependencies, so it ships an interface and an
-/// in-memory implementation rather than picking a persistence library for you.
+/// The package ships an interface and an in-memory implementation rather than
+/// picking a persistence library for you.
 /// Wire it to whatever the app already uses — `shared_preferences`, Hive,
 /// SQLite, a server flag:
 ///
@@ -76,7 +76,7 @@ abstract class TourStorage {
 /// ceremony than the job deserves.
 ///
 /// This is the shortest path from the in-memory default to real persistence:
-/// no subclass, no dependency, and it works with any key-value store the app
+/// no subclass, no extra package, and it works with any key-value store the app
 /// already has.
 ///
 /// ```dart
@@ -96,20 +96,17 @@ abstract class TourStorage {
 ///
 /// {@category Tours}
 class CallbackTourStorage implements TourStorage {
-  /// Creates a storage backed by [isCompleted] and [setCompleted].
+  /// Creates a storage backed by `isCompleted` and `setCompleted`.
   ///
-  /// [lastIndex] and [saveIndex] are optional: supply both to support
+  /// `lastIndex` and `saveIndex` are optional: supply both to support
   /// [TourController.start] with `resume: true`, or neither to keep tours
   /// starting from the beginning.
   const CallbackTourStorage({
-    required Future<bool> Function(String tour) isCompleted,
-    required Future<void> Function(String tour, bool completed) setCompleted,
-    Future<int?> Function(String tour)? lastIndex,
-    Future<void> Function(String tour, int? index)? saveIndex,
-  })  : _isCompleted = isCompleted,
-        _setCompleted = setCompleted,
-        _lastIndex = lastIndex,
-        _saveIndex = saveIndex;
+    required this._isCompleted,
+    required this._setCompleted,
+    this._lastIndex,
+    this._saveIndex,
+  });
 
   final Future<bool> Function(String tour) _isCompleted;
   final Future<void> Function(String tour, bool completed) _setCompleted;
@@ -142,7 +139,7 @@ class CallbackTourStorage implements TourStorage {
 /// The default [TourStorage]: remembers completions for this session only.
 ///
 /// Every tour therefore runs again on the next launch. That is the right
-/// default for a package with no dependencies — it is obvious, it never
+/// default for a package that picks no storage library — it is obvious, it never
 /// silently loses data, and it makes the "wire up your own persistence" step
 /// impossible to forget by accident.
 ///

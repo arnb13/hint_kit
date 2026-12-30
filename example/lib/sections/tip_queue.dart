@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hint_kit/hint_kit.dart';
 
 import '../section_header.dart';
@@ -13,8 +13,10 @@ class TipQueueSection extends StatefulWidget {
 
 class _TipQueueSectionState extends State<TipQueueSection> {
   /// Three tips shown one after another by [_tipQueue].
-  final List<HintController> _tips =
-      List<HintController>.generate(3, (_) => HintController());
+  final List<HintController> _tips = List<HintController>.generate(
+    3,
+    (_) => HintController(),
+  );
   late final HintQueue _tipQueue = HintQueue(_tips);
 
   @override
@@ -34,7 +36,8 @@ class _TipQueueSectionState extends State<TipQueueSection> {
       children: <Widget>[
         const SectionHeader(
           title: 'A sequence of tips, without a tour',
-          body: 'HintQueue shows hints one after another: each waits for '
+          body:
+              'HintQueue shows hints one after another: each waits for '
               'the last to be dismissed. No scrim, no spotlight, no step '
               'card — just three tips in order.',
         ),

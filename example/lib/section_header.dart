@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The title and blurb above each demo section.
 class SectionHeader extends StatelessWidget {

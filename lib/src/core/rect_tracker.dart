@@ -21,8 +21,8 @@ enum RectTrackingMode {
   /// irrelevant, and it keeps the spotlight glued to the target through a
   /// scroll-to-target animation.
   ///
-  /// This never *schedules* frames of its own, so it does not prevent a test
-  /// from settling or an idle app from staying idle.
+  /// This only asks for a frame when the target actually moved, so it does not
+  /// prevent a test from settling or an idle app from staying idle.
   perFrame,
 }
 
@@ -82,6 +82,14 @@ class HintRectTracker extends ChangeNotifier
   /// measurable — it was scrolled out of a lazy list, or its route was popped.
   @override
   Rect? get value => _value;
+
+  /// Whether the target sits in the overlay moved but not scaled or rotated.
+  ///
+  /// Only then may a bubble follow it through a [LayerLink]: a follower takes
+  /// on its leader's whole transform, so the bubble would be scaled too, and
+  /// its offset with it.
+  bool get isTranslated => _translated;
+  bool _translated = true;
 
   /// Whether the tracker is currently measuring.
   bool get isRunning => _running;
@@ -155,8 +163,19 @@ class HintRectTracker extends ChangeNotifier
   /// Returns the new value. Called automatically; exposed because a caller
   /// that already knows layout is settled can avoid waiting a frame.
   Rect? measure() {
+    final bool wasTranslated = _translated;
     final Rect? next = _computeRect();
-    if (next == _value) {
+    if (_running && mode == RectTrackingMode.onDemand) {
+      // A scaled target is usually part-way through a route transition, and
+      // without a layer link nothing else follows it to where it lands.
+      if (_translated) {
+        _perFrameTrackers.remove(this);
+      } else {
+        _perFrameTrackers.add(this);
+        _installTicker();
+      }
+    }
+    if (next == _value && wasTranslated == _translated) {
       return _value;
     }
     _value = next;
@@ -208,16 +227,20 @@ class HintRectTracker extends ChangeNotifier
     if (!targetObject.hasSize || !overlayObject.hasSize) {
       return null;
     }
-    final Offset origin = targetObject.localToGlobal(
-      Offset.zero,
-      ancestor: overlayObject,
+    final Matrix4 transform = targetObject.getTransformTo(overlayObject);
+    // The painted bounds, so a target inside a FittedBox or a zoom is measured
+    // at the size the user sees rather than the size it was laid out at.
+    final Rect rect = MatrixUtils.transformRect(
+      transform,
+      Offset.zero & targetObject.size,
     );
-    if (!origin.isFinite) {
+    if (!rect.isFinite) {
       // A degenerate transform (a zero-scale animation, for instance) is not
       // an error, but it is not measurable either.
       return null;
     }
-    return origin & targetObject.size;
+    _translated = MatrixUtils.getAsTranslation(transform) != null;
+    return rect;
   }
 
   /// Schedules a measurement for the end of the current frame.
@@ -291,10 +314,20 @@ class HintRectTracker extends ChangeNotifier
       if (_perFrameTrackers.isEmpty) {
         return;
       }
-      for (final HintRectTracker tracker
-          in List<HintRectTracker>.of(_perFrameTrackers)) {
-        if (tracker._running) {
-          tracker.measure();
+      for (final HintRectTracker tracker in List<HintRectTracker>.of(
+        _perFrameTrackers,
+      )) {
+        if (!tracker._running) {
+          continue;
+        }
+        final Rect? before = tracker._value;
+        final bool translated = tracker._translated;
+        tracker.measure();
+        if (tracker._value != before || tracker._translated != translated) {
+          // Listeners were just marked dirty, but this late in a frame that
+          // does not schedule the next one. If this was the last frame of a
+          // scroll, the spotlight would stay behind until something else moved.
+          SchedulerBinding.instance.scheduleFrame();
         }
       }
     });

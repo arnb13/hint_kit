@@ -80,11 +80,11 @@ class HintTransitionInfo {
   /// means the bubble always arrives *away* from what it explains, whichever
   /// side placement chose.
   Offset get towardsTarget => switch (side) {
-        HintSide.top => const Offset(0, 1),
-        HintSide.bottom => const Offset(0, -1),
-        HintSide.left => const Offset(1, 0),
-        HintSide.right => const Offset(-1, 0),
-      };
+    HintSide.top => const Offset(0, 1),
+    HintSide.bottom => const Offset(0, -1),
+    HintSide.left => const Offset(1, 0),
+    HintSide.right => const Offset(-1, 0),
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -178,13 +178,17 @@ enum HintTransition {
           child: ScaleTransition(
             scale: TweenSequence<double>(<TweenSequenceItem<double>>[
               TweenSequenceItem<double>(
-                tween: Tween<double>(begin: 0.82, end: 1.04)
-                    .chain(CurveTween(curve: Curves.easeOut)),
+                tween: Tween<double>(
+                  begin: 0.82,
+                  end: 1.04,
+                ).chain(CurveTween(curve: Curves.easeOut)),
                 weight: 70,
               ),
               TweenSequenceItem<double>(
-                tween: Tween<double>(begin: 1.04, end: 1)
-                    .chain(CurveTween(curve: Curves.easeIn)),
+                tween: Tween<double>(
+                  begin: 1.04,
+                  end: 1,
+                ).chain(CurveTween(curve: Curves.easeIn)),
                 weight: 30,
               ),
             ]).animate(info.opacity),

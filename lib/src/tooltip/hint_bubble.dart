@@ -3,7 +3,7 @@ library;
 
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../core/hint_arrow.dart';
 import '../core/hint_side.dart';
@@ -100,29 +100,29 @@ Path buildBubblePath({
   );
   final Path arrow = switch (arrowShape) {
     HintArrowShape.custom when arrowBuilder != null => arrowBuilder(
-        HintArrowGeometry(
-          baseCentre: baseCentre,
-          along: along,
-          tip: tip,
-          halfWidth: half,
-          side: side,
-          size: arrowSize,
-        ),
-      ),
-    HintArrowShape.curved => _curvedArrow(
+      HintArrowGeometry(
         baseCentre: baseCentre,
         along: along,
         tip: tip,
-        half: half,
+        halfWidth: half,
+        side: side,
+        size: arrowSize,
       ),
+    ),
+    HintArrowShape.curved => _curvedArrow(
+      baseCentre: baseCentre,
+      along: along,
+      tip: tip,
+      half: half,
+    ),
     // A custom shape with no builder lands here too, which is the documented
     // fallback for the release build of the assert above.
     HintArrowShape.triangle || HintArrowShape.custom => _triangleArrow(
-        baseCentre: baseCentre,
-        along: along,
-        tip: tip,
-        half: half,
-      ),
+      baseCentre: baseCentre,
+      along: along,
+      tip: tip,
+      half: half,
+    ),
   };
 
   return Path.combine(PathOperation.union, body, arrow);
@@ -205,10 +205,8 @@ BorderRadius _clampRadius(BorderRadius radius, Size size) {
   if (limit <= 0) {
     return BorderRadius.zero;
   }
-  Radius clamp(Radius r) => Radius.elliptical(
-        r.x.clamp(0.0, limit),
-        r.y.clamp(0.0, limit),
-      );
+  Radius clamp(Radius r) =>
+      Radius.elliptical(r.x.clamp(0.0, limit), r.y.clamp(0.0, limit));
   return BorderRadius.only(
     topLeft: clamp(radius.topLeft),
     topRight: clamp(radius.topRight),
@@ -330,14 +328,14 @@ class _BubbleClipper extends CustomClipper<Path> {
 
   @override
   Path getClip(Size size) => buildBubblePath(
-        rect: Offset.zero & size,
-        borderRadius: borderRadius,
-        side: side,
-        arrowFraction: arrowFraction,
-        arrowSize: arrowSize,
-        arrowShape: arrowShape,
-        arrowBuilder: arrowBuilder,
-      );
+    rect: Offset.zero & size,
+    borderRadius: borderRadius,
+    side: side,
+    arrowFraction: arrowFraction,
+    arrowSize: arrowSize,
+    arrowShape: arrowShape,
+    arrowBuilder: arrowBuilder,
+  );
 
   @override
   bool shouldReclip(_BubbleClipper old) =>

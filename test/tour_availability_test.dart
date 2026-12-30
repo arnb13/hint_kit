@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hint_kit/hint_kit.dart';
 import 'package:hint_kit/testing.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A three-step tour whose middle step can opt out.
 Widget app({
@@ -77,8 +77,9 @@ void main() {
       expect(tour.isRunning, isFalse);
     });
 
-    testWidgets('is subtracted from a declared length',
-        (WidgetTester tester) async {
+    testWidgets('is subtracted from a declared length', (
+      WidgetTester tester,
+    ) async {
       final TourController tour = TourController();
       addTearDown(tour.dispose);
       await tester.pumpWidget(
@@ -107,8 +108,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('opting out mid-tour releases the step',
-        (WidgetTester tester) async {
+    testWidgets('opting out mid-tour releases the step', (
+      WidgetTester tester,
+    ) async {
       final TourController tour = TourController();
       addTearDown(tour.dispose);
       await tester.pumpWidget(app(controller: tour));
@@ -128,8 +130,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('an enabled step behaves as before',
-        (WidgetTester tester) async {
+    testWidgets('an enabled step behaves as before', (
+      WidgetTester tester,
+    ) async {
       final TourController tour = TourController();
       addTearDown(tour.dispose);
       await tester.pumpWidget(app(controller: tour));
@@ -156,17 +159,17 @@ void main() {
       Duration? stepTimeout,
       void Function(String tour, int index)? onStepUnavailable,
       bool buildThird = false,
-    }) =>
-        app(
-          controller: tour,
-          buildThird: buildThird,
-          tourLengths: const <String, int>{'onboarding': 4},
-          stepTimeout: stepTimeout,
-          onStepUnavailable: onStepUnavailable,
-        );
+    }) => app(
+      controller: tour,
+      buildThird: buildThird,
+      tourLengths: const <String, int>{'onboarding': 4},
+      stepTimeout: stepTimeout,
+      onStepUnavailable: onStepUnavailable,
+    );
 
-    testWidgets('without one, the tour waits forever',
-        (WidgetTester tester) async {
+    testWidgets('without one, the tour waits forever', (
+      WidgetTester tester,
+    ) async {
       // The behaviour that lets a tour cross routes: a step is simply not
       // drawn until its target turns up, however long that takes.
       final TourController tour = TourController();
@@ -190,8 +193,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('moves on when the target never arrives',
-        (WidgetTester tester) async {
+    testWidgets('moves on when the target never arrives', (
+      WidgetTester tester,
+    ) async {
       final List<int> missed = <int>[];
       final TourController tour = TourController();
       addTearDown(tour.dispose);
@@ -225,8 +229,9 @@ void main() {
       expect(tour.isRunning, isFalse);
     });
 
-    testWidgets('a target that turns up in time cancels the countdown',
-        (WidgetTester tester) async {
+    testWidgets('a target that turns up in time cancels the countdown', (
+      WidgetTester tester,
+    ) async {
       final List<int> missed = <int>[];
       final TourController tour = TourController();
       addTearDown(tour.dispose);
@@ -267,8 +272,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('a missing last step ends the tour',
-        (WidgetTester tester) async {
+    testWidgets('a missing last step ends the tour', (
+      WidgetTester tester,
+    ) async {
       final TourController tour = TourController();
       addTearDown(tour.dispose);
       await tester.pumpWidget(
@@ -335,8 +341,9 @@ void main() {
       );
     }
 
-    testWidgets('a step after the active one joins without a build error',
-        (WidgetTester tester) async {
+    testWidgets('a step after the active one joins without a build error', (
+      WidgetTester tester,
+    ) async {
       final TourController tour = TourController();
       addTearDown(tour.dispose);
       await tester.pumpWidget(steps(tour, <int>[1, 2]));
@@ -351,8 +358,9 @@ void main() {
       expect(find.text('Step 1'), findsOneWidget);
     });
 
-    testWidgets('a step before the active one joins without a build error',
-        (WidgetTester tester) async {
+    testWidgets('a step before the active one joins without a build error', (
+      WidgetTester tester,
+    ) async {
       final TourController tour = TourController();
       addTearDown(tour.dispose);
       await tester.pumpWidget(steps(tour, <int>[1, 3]));
@@ -370,8 +378,9 @@ void main() {
       expect(find.text('Step 2'), findsOneWidget);
     });
 
-    testWidgets('an active step that mounts in a scroll view is scrolled to',
-        (WidgetTester tester) async {
+    testWidgets('an active step that mounts in a scroll view is scrolled to', (
+      WidgetTester tester,
+    ) async {
       final TourController tour = TourController();
       addTearDown(tour.dispose);
       await tester.pumpWidget(steps(tour, <int>[1], scroll: true));
@@ -391,8 +400,9 @@ void main() {
       expect((Offset.zero & screen).contains(target.center), isTrue);
     });
 
-    testWidgets('a step that never became active disposes cleanly',
-        (WidgetTester tester) async {
+    testWidgets('a step that never became active disposes cleanly', (
+      WidgetTester tester,
+    ) async {
       // Before Flutter 3.47 this threw: the lazily created controllers were
       // first read in dispose, and creating a ticker on a deactivated element
       // asserts. Newer frameworks tolerate it, so this only bites there.

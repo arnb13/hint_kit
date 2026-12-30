@@ -56,9 +56,9 @@ enum HintSide {
 
   /// The side directly opposite this one.
   HintSide get opposite => switch (this) {
-        HintSide.top => HintSide.bottom,
-        HintSide.bottom => HintSide.top,
-        HintSide.left => HintSide.right,
-        HintSide.right => HintSide.left,
-      };
+    HintSide.top => HintSide.bottom,
+    HintSide.bottom => HintSide.top,
+    HintSide.left => HintSide.right,
+    HintSide.right => HintSide.left,
+  };
 }

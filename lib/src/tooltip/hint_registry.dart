@@ -145,8 +145,9 @@ class HintRegistry {
     await storage.reset(key);
     // A copy: a listener that removes itself while being told would otherwise
     // mutate the list mid-iteration.
-    for (final ShowOnceResetListener listener
-        in List<ShowOnceResetListener>.of(_showOnceResetListeners)) {
+    for (final ShowOnceResetListener listener in List<ShowOnceResetListener>.of(
+      _showOnceResetListeners,
+    )) {
       listener(key);
     }
   }
@@ -179,23 +180,23 @@ class HintRegistry {
 
   /// Reports that a hint opened. Called by `Hint`, not by app code.
   void notifyShown(HintEvent event) => _each((HintObserver o) {
-        o.didShowHint(event);
-      });
+    o.didShowHint(event);
+  });
 
   /// Reports that a hint closed. Called by `Hint`, not by app code.
   void notifyDismissed(HintEvent event) => _each((HintObserver o) {
-        o.didDismissHint(event);
-      });
+    o.didDismissHint(event);
+  });
 
   /// Reports that a tour started. Called by `TourController`.
   void notifyTourStarted(String tour) => _each((HintObserver o) {
-        o.didStartTour(tour);
-      });
+    o.didStartTour(tour);
+  });
 
   /// Reports that a tour reached a step. Called by `TourController`.
   void notifyTourStep(String tour, int index) => _each((HintObserver o) {
-        o.didChangeTourStep(tour, index);
-      });
+    o.didChangeTourStep(tour, index);
+  });
 
   /// Reports that a tour ended. Called by `TourController`.
   void notifyTourEnded(String tour, TourEndReason reason) =>

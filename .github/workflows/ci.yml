@@ -19,11 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Stable, not the package's `flutter: ">=3.24.0"` floor. The floor is
-      # what the *published code* supports; the dev toolchain is a separate
-      # question, and flutter_lints 6 already needs a newer Dart than 3.24
-      # ships — pinning the floor here only fails `pub get` before a single
-      # check has run.
+      # Stable, not the package's `flutter: ">=3.47.0"` floor: pub.dev scores
+      # the package against stable, so that is what has to stay clean.
       - uses: subosito/flutter-action@v2
         with:
           channel: stable

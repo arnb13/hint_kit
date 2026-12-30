@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hint_kit/hint_kit.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pumps a probe under a [MaterialApp] and hands back the resolved theme.
 Future<ResolvedHintTheme> resolveIn(
@@ -16,9 +16,7 @@ Future<ResolvedHintTheme> resolveIn(
       theme: ThemeData(
         brightness: brightness,
         colorSchemeSeed: seed,
-        extensions: <ThemeExtension<dynamic>>[
-          if (extension != null) extension,
-        ],
+        extensions: <ThemeExtension<dynamic>>[?extension],
       ),
       home: Builder(
         builder: (BuildContext context) {
@@ -38,14 +36,14 @@ Future<ResolvedHintTheme> resolveIn(
 Future<ResolvedHintTheme> unstyled(
   WidgetTester tester, {
   Brightness brightness = Brightness.light,
-}) =>
-    resolveIn(tester, brightness: brightness);
+}) => resolveIn(tester, brightness: brightness);
 
 void main() {
   group('every preset', () {
     for (final HintPreset preset in HintPreset.values) {
-      testWidgets('${preset.name} resolves in light and dark',
-          (WidgetTester t) async {
+      testWidgets('${preset.name} resolves in light and dark', (
+        WidgetTester t,
+      ) async {
         for (final Brightness brightness in Brightness.values) {
           final ResolvedHintTheme r = await resolveIn(
             t,
@@ -64,8 +62,9 @@ void main() {
         }
       });
 
-      testWidgets('${preset.name} keeps the caret off the corners',
-          (WidgetTester t) async {
+      testWidgets('${preset.name} keeps the caret off the corners', (
+        WidgetTester t,
+      ) async {
         final ResolvedHintTheme r = await resolveIn(
           t,
           overrides: HintThemeData(preset: preset),
@@ -80,8 +79,9 @@ void main() {
         expect(r.arrowInset, greaterThanOrEqualTo(maxRadius));
       });
 
-      testWidgets('${preset.name} differs from the bare defaults',
-          (WidgetTester t) async {
+      testWidgets('${preset.name} differs from the bare defaults', (
+        WidgetTester t,
+      ) async {
         final ResolvedHintTheme bare = await unstyled(t);
         final ResolvedHintTheme styled = await resolveIn(
           t,
@@ -98,13 +98,14 @@ void main() {
           expect(styled.padding, bare.padding);
           expect(styled.maxWidth, bare.maxWidth);
         } else {
-          final bool sameShape = styled.borderRadius == bare.borderRadius &&
+          final bool sameShape =
+              styled.borderRadius == bare.borderRadius &&
               styled.arrowSize == bare.arrowSize &&
               styled.padding == bare.padding &&
               styled.elevation == bare.elevation;
           final bool sameColours =
               styled.backgroundColor == bare.backgroundColor &&
-                  styled.foregroundColor == bare.foregroundColor;
+              styled.foregroundColor == bare.foregroundColor;
           expect(
             sameShape && sameColours,
             isFalse,
@@ -116,8 +117,9 @@ void main() {
   });
 
   group('shape-only presets stay adaptive', () {
-    testWidgets('soft inherits the ColorScheme in both modes',
-        (WidgetTester t) async {
+    testWidgets('soft inherits the ColorScheme in both modes', (
+      WidgetTester t,
+    ) async {
       final ResolvedHintTheme light = await resolveIn(
         t,
         overrides: const HintThemeData(preset: HintPreset.soft),
@@ -198,10 +200,16 @@ void main() {
         TargetPlatform.iOS,
         TargetPlatform.macOS,
       ]) {
-        final ResolvedHintTheme adaptive =
-            await onPlatform(t, platform, HintPreset.adaptive);
-        final ResolvedHintTheme cupertino =
-            await onPlatform(t, platform, HintPreset.cupertino);
+        final ResolvedHintTheme adaptive = await onPlatform(
+          t,
+          platform,
+          HintPreset.adaptive,
+        );
+        final ResolvedHintTheme cupertino = await onPlatform(
+          t,
+          platform,
+          HintPreset.cupertino,
+        );
         expect(adaptive.backgroundColor, cupertino.backgroundColor);
         expect(adaptive.borderRadius, cupertino.borderRadius);
         expect(adaptive.elevation, cupertino.elevation);
@@ -215,10 +223,16 @@ void main() {
         TargetPlatform.linux,
         TargetPlatform.fuchsia,
       ]) {
-        final ResolvedHintTheme adaptive =
-            await onPlatform(t, platform, HintPreset.adaptive);
-        final ResolvedHintTheme material =
-            await onPlatform(t, platform, HintPreset.material);
+        final ResolvedHintTheme adaptive = await onPlatform(
+          t,
+          platform,
+          HintPreset.adaptive,
+        );
+        final ResolvedHintTheme material = await onPlatform(
+          t,
+          platform,
+          HintPreset.material,
+        );
         expect(adaptive.backgroundColor, material.backgroundColor);
         expect(adaptive.borderRadius, material.borderRadius);
         expect(adaptive.arrowSize, material.arrowSize);
@@ -226,10 +240,16 @@ void main() {
     });
 
     testWidgets('the two platforms really do differ', (WidgetTester t) async {
-      final ResolvedHintTheme ios =
-          await onPlatform(t, TargetPlatform.iOS, HintPreset.adaptive);
-      final ResolvedHintTheme android =
-          await onPlatform(t, TargetPlatform.android, HintPreset.adaptive);
+      final ResolvedHintTheme ios = await onPlatform(
+        t,
+        TargetPlatform.iOS,
+        HintPreset.adaptive,
+      );
+      final ResolvedHintTheme android = await onPlatform(
+        t,
+        TargetPlatform.android,
+        HintPreset.adaptive,
+      );
       expect(ios.backgroundColor, isNot(android.backgroundColor));
       expect(ios.borderRadius, isNot(android.borderRadius));
     });
@@ -239,10 +259,7 @@ void main() {
     testWidgets('an explicit field beats the preset', (WidgetTester t) async {
       final ResolvedHintTheme r = await resolveIn(
         t,
-        overrides: const HintThemeData(
-          preset: HintPreset.soft,
-          maxWidth: 360,
-        ),
+        overrides: const HintThemeData(preset: HintPreset.soft, maxWidth: 360),
       );
       expect(r.maxWidth, 360);
       // Everything else is still the preset's.
@@ -250,8 +267,9 @@ void main() {
       expect(r.borderRadius, const BorderRadius.all(Radius.circular(18)));
     });
 
-    testWidgets('a preset beats the ColorScheme defaults',
-        (WidgetTester t) async {
+    testWidgets('a preset beats the ColorScheme defaults', (
+      WidgetTester t,
+    ) async {
       final ResolvedHintTheme r = await resolveIn(
         t,
         overrides: const HintThemeData(preset: HintPreset.sharp),
@@ -260,8 +278,9 @@ void main() {
       expect(r.borderWidth, 1);
     });
 
-    testWidgets('an app-wide preset styles hints that set nothing',
-        (WidgetTester t) async {
+    testWidgets('an app-wide preset styles hints that set nothing', (
+      WidgetTester t,
+    ) async {
       final ResolvedHintTheme r = await resolveIn(
         t,
         extension: const HintThemeData(preset: HintPreset.card),
@@ -270,8 +289,9 @@ void main() {
       expect(r.scrimBlur, 2);
     });
 
-    testWidgets('a per-instance preset replaces the app-wide one',
-        (WidgetTester t) async {
+    testWidgets('a per-instance preset replaces the app-wide one', (
+      WidgetTester t,
+    ) async {
       final ResolvedHintTheme r = await resolveIn(
         t,
         extension: const HintThemeData(preset: HintPreset.card),
@@ -281,8 +301,9 @@ void main() {
       expect(r.elevation, 2);
     });
 
-    testWidgets('an app-wide field beats the per-instance preset',
-        (WidgetTester t) async {
+    testWidgets('an app-wide field beats the per-instance preset', (
+      WidgetTester t,
+    ) async {
       // The extension's explicit value and the override's preset are both
       // "set", and the merge puts explicit fields above presets either way.
       final ResolvedHintTheme r = await resolveIn(
@@ -318,14 +339,16 @@ void main() {
       expect(data.elevation, 12);
       expect(data.preset, isNull, reason: 'a finished design, not a reference');
 
-      final HintThemeData mine =
-          data.copyWith(backgroundColor: const Color(0xFF10131A));
+      final HintThemeData mine = data.copyWith(
+        backgroundColor: const Color(0xFF10131A),
+      );
       expect(mine.backgroundColor, const Color(0xFF10131A));
       expect(mine.elevation, 12);
     });
 
-    testWidgets('matches what setting the preset resolves to',
-        (WidgetTester t) async {
+    testWidgets('matches what setting the preset resolves to', (
+      WidgetTester t,
+    ) async {
       late HintThemeData data;
       await pumpProbe(t, (BuildContext context) {
         data = HintPreset.branded.themeData(context);
@@ -334,8 +357,10 @@ void main() {
         t,
         overrides: const HintThemeData(preset: HintPreset.branded),
       );
-      final ResolvedHintTheme viaData =
-          await resolveIn(t, overrides: data.copyWith());
+      final ResolvedHintTheme viaData = await resolveIn(
+        t,
+        overrides: data.copyWith(),
+      );
       expect(viaData.backgroundColor, viaPreset.backgroundColor);
       expect(viaData.borderRadius, viaPreset.borderRadius);
       expect(viaData.scrimColor, viaPreset.scrimColor);

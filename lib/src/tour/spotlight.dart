@@ -25,7 +25,7 @@ class SpotlightShape {
   ///   ..close());
   /// ```
   const SpotlightShape.custom(Path Function(Rect rect) builder)
-      : this._(_SpotlightKind.custom, builder);
+    : this._(_SpotlightKind.custom, builder);
 
   final _SpotlightKind _kind;
   final Path Function(Rect rect)? _builder;
@@ -34,8 +34,9 @@ class SpotlightShape {
   static const SpotlightShape rect = SpotlightShape._(_SpotlightKind.rect);
 
   /// A rectangle with the theme's spotlight corner radius.
-  static const SpotlightShape roundedRect =
-      SpotlightShape._(_SpotlightKind.roundedRect);
+  static const SpotlightShape roundedRect = SpotlightShape._(
+    _SpotlightKind.roundedRect,
+  );
 
   /// A circle that encloses the padded target rect.
   ///
@@ -54,13 +55,9 @@ class SpotlightShape {
       case _SpotlightKind.roundedRect:
         return Path()..addRRect(radius.toRRect(rect));
       case _SpotlightKind.circle:
-        return Path()
-          ..addOval(
-            Rect.fromCircle(
-              center: rect.center,
-              radius: rect.longestSide / 2,
-            ),
-          );
+        return Path()..addOval(
+          Rect.fromCircle(center: rect.center, radius: rect.longestSide / 2),
+        );
       case _SpotlightKind.oval:
         return Path()..addOval(rect);
       case _SpotlightKind.custom:
@@ -149,34 +146,16 @@ class Spotlight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget scrim = _SpotlightHitTestBlocker(
-      holeRect: holeRect,
-      shape: shape,
-      borderRadius: borderRadius,
-      passthrough: passthrough,
-      child: CustomPaint(
-        painter: _ScrimPainter(
-          holeRect: holeRect,
-          shape: shape,
-          borderRadius: borderRadius,
-          color: color,
-          pulse: pulse,
-        ),
-        child: const SizedBox.expand(),
+    Widget scrim = CustomPaint(
+      painter: _ScrimPainter(
+        holeRect: holeRect,
+        shape: shape,
+        borderRadius: borderRadius,
+        color: color,
+        pulse: pulse,
       ),
+      child: const SizedBox.expand(),
     );
-
-    if (onTapOutside != null) {
-      scrim = Listener(
-        behavior: HitTestBehavior.translucent,
-        onPointerDown: (PointerDownEvent event) {
-          if (!_holeContains(event.localPosition)) {
-            onTapOutside?.call();
-          }
-        },
-        child: scrim,
-      );
-    }
 
     if (blur > 0) {
       // The filter has to be clipped to the scrim path, or the target would be
@@ -191,6 +170,28 @@ class Spotlight extends StatelessWidget {
           filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
           child: scrim,
         ),
+      );
+    }
+
+    // Outside the clip: a clip also cuts the hole out of hit testing, which
+    // would let taps through to the target of a step that is not passthrough.
+    scrim = _SpotlightHitTestBlocker(
+      holeRect: holeRect,
+      shape: shape,
+      borderRadius: borderRadius,
+      passthrough: passthrough,
+      child: scrim,
+    );
+
+    if (onTapOutside != null) {
+      scrim = Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (PointerDownEvent event) {
+          if (!_holeContains(event.localPosition)) {
+            onTapOutside?.call();
+          }
+        },
+        child: scrim,
       );
     }
     return scrim;
@@ -226,11 +227,7 @@ class _ScrimPainter extends CustomPainter {
     }
     final Path hole = shape.toPath(holeRect, borderRadius);
     canvas.drawPath(
-      Path.combine(
-        PathOperation.difference,
-        Path()..addRect(screen),
-        hole,
-      ),
+      Path.combine(PathOperation.difference, Path()..addRect(screen), hole),
       Paint()..color = color,
     );
 
@@ -249,9 +246,7 @@ class _ScrimPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
-          // withAlpha rather than withValues: the latter needs Flutter 3.27,
-          // and the package supports 3.24.
-          ..color = color.withAlpha((255 * (1 - t) * 0.6).round()),
+          ..color = color.withValues(alpha: (1 - t) * 0.6),
       );
     }
   }
@@ -353,14 +348,11 @@ class _SpotlightHitTestBlocker extends SingleChildRenderObjectWidget {
 class RenderSpotlightBlocker extends RenderProxyBox {
   /// Creates a blocker for the given hole.
   RenderSpotlightBlocker({
-    required Rect holeRect,
-    required SpotlightShape shape,
-    required BorderRadius borderRadius,
-    required bool passthrough,
-  })  : _holeRect = holeRect,
-        _shape = shape,
-        _borderRadius = borderRadius,
-        _passthrough = passthrough;
+    required this._holeRect,
+    required this._shape,
+    required this._borderRadius,
+    required this._passthrough,
+  });
 
   Rect _holeRect;
   SpotlightShape _shape;

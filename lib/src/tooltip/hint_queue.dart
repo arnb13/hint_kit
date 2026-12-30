@@ -47,8 +47,8 @@ class HintQueue extends ChangeNotifier {
     List<HintController> controllers, {
     this.gap = const Duration(milliseconds: 250),
     this.onFinished,
-  })  : assert(controllers.isNotEmpty, 'A HintQueue needs at least one hint.'),
-        _controllers = List<HintController>.unmodifiable(controllers);
+  }) : assert(controllers.isNotEmpty, 'A HintQueue needs at least one hint.'),
+       _controllers = List<HintController>.unmodifiable(controllers);
 
   final List<HintController> _controllers;
 

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hint_kit/hint_kit.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pumps a hint that is open from the first frame, under [theme].
 Future<void> pumpOpenHint(
@@ -41,14 +41,15 @@ Future<void> pumpOpenHint(
 /// they sit above the overlay the bubble is drawn into. Everything the bubble
 /// animates with is built inside [AnchoredHintBubble].
 Finder wrapping(Type type) => find.descendant(
-      of: find.byType(AnchoredHintBubble),
-      matching: find.byType(type),
-    );
+  of: find.byType(AnchoredHintBubble),
+  matching: find.byType(type),
+);
 
 /// The opacity the bubble's own [FadeTransition] is currently applying.
 double? fadeOpacity(WidgetTester tester) {
-  final Iterable<FadeTransition> fades =
-      tester.widgetList<FadeTransition>(wrapping(FadeTransition));
+  final Iterable<FadeTransition> fades = tester.widgetList<FadeTransition>(
+    wrapping(FadeTransition),
+  );
   if (fades.isEmpty) {
     return null;
   }
@@ -57,8 +58,9 @@ double? fadeOpacity(WidgetTester tester) {
 
 void main() {
   group('preset transitions', () {
-    testWidgets('scale is the default and wraps a ScaleTransition',
-        (WidgetTester tester) async {
+    testWidgets('scale is the default and wraps a ScaleTransition', (
+      WidgetTester tester,
+    ) async {
       await pumpOpenHint(tester);
       await tester.pump(const Duration(milliseconds: 40));
       expect(wrapping(ScaleTransition), findsWidgets);
@@ -87,8 +89,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('pop scales past 1 before settling',
-        (WidgetTester tester) async {
+    testWidgets('pop scales past 1 before settling', (
+      WidgetTester tester,
+    ) async {
       await pumpOpenHint(
         tester,
         theme: const HintThemeData(
@@ -99,8 +102,9 @@ void main() {
       double peak = 0;
       for (int i = 0; i < 12; i++) {
         await tester.pump(const Duration(milliseconds: 25));
-        for (final ScaleTransition s
-            in tester.widgetList<ScaleTransition>(wrapping(ScaleTransition))) {
+        for (final ScaleTransition s in tester.widgetList<ScaleTransition>(
+          wrapping(ScaleTransition),
+        )) {
           if (s.scale.value > peak) {
             peak = s.scale.value;
           }
@@ -108,8 +112,9 @@ void main() {
       }
       expect(peak, greaterThan(1.0), reason: 'pop should overshoot');
       await tester.pumpAndSettle();
-      final ScaleTransition settled =
-          tester.widgetList<ScaleTransition>(wrapping(ScaleTransition)).last;
+      final ScaleTransition settled = tester
+          .widgetList<ScaleTransition>(wrapping(ScaleTransition))
+          .last;
       expect(settled.scale.value, closeTo(1, 0.001));
     });
 
@@ -129,8 +134,9 @@ void main() {
   });
 
   group('the transition curve', () {
-    testWidgets('is actually applied to the animation',
-        (WidgetTester tester) async {
+    testWidgets('is actually applied to the animation', (
+      WidgetTester tester,
+    ) async {
       // Two hints, same duration, different curves: at the same moment they
       // must be at different points, or the curve is being ignored.
       Future<double> opacityAt(Curve curve) async {
@@ -154,8 +160,9 @@ void main() {
       expect(fast, greaterThan(slow));
     });
 
-    testWidgets('an overshooting curve does not break opacity',
-        (WidgetTester tester) async {
+    testWidgets('an overshooting curve does not break opacity', (
+      WidgetTester tester,
+    ) async {
       // easeOutBack drives past 1; FadeTransition asserts on that, so the
       // clamped animation is what keeps this from throwing.
       await pumpOpenHint(
@@ -185,18 +192,17 @@ void main() {
         theme: HintThemeData(
           // Set both: the builder must win.
           transition: HintTransition.slide,
-          transitionBuilder: (
-            BuildContext context,
-            HintTransitionInfo info,
-            Widget child,
-          ) {
-            called = true;
-            return RotationTransition(
-              turns:
-                  Tween<double>(begin: -0.05, end: 0).animate(info.animation),
-              child: child,
-            );
-          },
+          transitionBuilder:
+              (BuildContext context, HintTransitionInfo info, Widget child) {
+                called = true;
+                return RotationTransition(
+                  turns: Tween<double>(
+                    begin: -0.05,
+                    end: 0,
+                  ).animate(info.animation),
+                  child: child,
+                );
+              },
         ),
       );
       await tester.pump(const Duration(milliseconds: 40));
@@ -206,20 +212,18 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('is handed the side and an origin on the caret',
-        (WidgetTester tester) async {
+    testWidgets('is handed the side and an origin on the caret', (
+      WidgetTester tester,
+    ) async {
       HintTransitionInfo? seen;
       await pumpOpenHint(
         tester,
         theme: HintThemeData(
-          transitionBuilder: (
-            BuildContext context,
-            HintTransitionInfo info,
-            Widget child,
-          ) {
-            seen = info;
-            return child;
-          },
+          transitionBuilder:
+              (BuildContext context, HintTransitionInfo info, Widget child) {
+                seen = info;
+                return child;
+              },
         ),
       );
       await tester.pumpAndSettle();
@@ -232,21 +236,19 @@ void main() {
       expect(seen!.opacity.value, inInclusiveRange(0, 1));
     });
 
-    testWidgets('can build on a preset transition',
-        (WidgetTester tester) async {
+    testWidgets('can build on a preset transition', (
+      WidgetTester tester,
+    ) async {
       await pumpOpenHint(
         tester,
         theme: HintThemeData(
-          transitionBuilder: (
-            BuildContext context,
-            HintTransitionInfo info,
-            Widget child,
-          ) =>
-              HintTransition.fade.build(
-            context,
-            info,
-            Padding(padding: const EdgeInsets.all(4), child: child),
-          ),
+          transitionBuilder:
+              (BuildContext context, HintTransitionInfo info, Widget child) =>
+                  HintTransition.fade.build(
+                    context,
+                    info,
+                    Padding(padding: const EdgeInsets.all(4), child: child),
+                  ),
         ),
       );
       await tester.pump(const Duration(milliseconds: 40));
@@ -276,8 +278,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('an explicit transition beats the preset',
-        (WidgetTester tester) async {
+    testWidgets('an explicit transition beats the preset', (
+      WidgetTester tester,
+    ) async {
       await pumpOpenHint(
         tester,
         theme: const HintThemeData(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hint_kit/hint_kit.dart';
 
 import '../section_header.dart';
@@ -28,7 +28,8 @@ class _ShowOnceSectionState extends State<ShowOnceSection> {
       children: <Widget>[
         const SectionHeader(
           title: 'Show a hint once, ever',
-          body: 'showOnce records a key the first time the bubble opens, '
+          body:
+              'showOnce records a key the first time the bubble opens, '
               'and every later attempt does nothing — including from a '
               'controller. Wire HintRegistry.instance.storage to '
               'shared_preferences and it survives restarts.',
@@ -40,7 +41,8 @@ class _ShowOnceSectionState extends State<ShowOnceSection> {
               showOnce: 'example-whats-new',
               triggers: const <HintTrigger>{HintTrigger.manual},
               title: "What's new",
-              message: 'Payslips live here now. You will not see this '
+              message:
+                  'Payslips live here now. You will not see this '
                   'again — unless you reset it.',
               showDuration: const Duration(seconds: 3),
               child: FilledButton.tonal(

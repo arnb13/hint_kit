@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hint_kit/hint_kit.dart';
 import 'package:hint_kit/testing.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A three-step tour whose targets are all on one screen.
 ///
@@ -70,8 +70,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('and cleared when the tour finishes',
-        (WidgetTester tester) async {
+    testWidgets('and cleared when the tour finishes', (
+      WidgetTester tester,
+    ) async {
       final FakeTourStorage storage = FakeTourStorage();
       final TourController tour = TourController(storage: storage);
       addTearDown(tour.dispose);
@@ -90,8 +91,9 @@ void main() {
       expect(storage.completed, contains('onboarding'));
     });
 
-    testWidgets('and cleared when the tour is skipped',
-        (WidgetTester tester) async {
+    testWidgets('and cleared when the tour is skipped', (
+      WidgetTester tester,
+    ) async {
       final FakeTourStorage storage = FakeTourStorage();
       final TourController tour = TourController(storage: storage);
       addTearDown(tour.dispose);
@@ -107,8 +109,9 @@ void main() {
       expect(storage.indices.containsKey('onboarding'), isFalse);
     });
 
-    testWidgets('but kept when the tour is cancelled',
-        (WidgetTester tester) async {
+    testWidgets('but kept when the tour is cancelled', (
+      WidgetTester tester,
+    ) async {
       // Cancelling is "stopped in code" — an app going to the background, a
       // scope being disposed — which is exactly what resuming is for.
       final FakeTourStorage storage = FakeTourStorage();
@@ -130,8 +133,9 @@ void main() {
 
   group('start(resume: true)', () {
     test('picks up where the tour stopped', () async {
-      final FakeTourStorage storage =
-          FakeTourStorage(indices: <String, int>{'onboarding': 2});
+      final FakeTourStorage storage = FakeTourStorage(
+        indices: <String, int>{'onboarding': 2},
+      );
       final TourController tour = TourController(storage: storage);
       addTearDown(tour.dispose);
 
@@ -141,8 +145,9 @@ void main() {
     });
 
     test('starts at the beginning without it', () async {
-      final FakeTourStorage storage =
-          FakeTourStorage(indices: <String, int>{'onboarding': 2});
+      final FakeTourStorage storage = FakeTourStorage(
+        indices: <String, int>{'onboarding': 2},
+      );
       final TourController tour = TourController(storage: storage);
       addTearDown(tour.dispose);
 
@@ -150,10 +155,12 @@ void main() {
       expect(tour.index, 0);
     });
 
-    testWidgets('clamps a saved index past the end',
-        (WidgetTester tester) async {
-      final FakeTourStorage storage =
-          FakeTourStorage(indices: <String, int>{'onboarding': 9});
+    testWidgets('clamps a saved index past the end', (
+      WidgetTester tester,
+    ) async {
+      final FakeTourStorage storage = FakeTourStorage(
+        indices: <String, int>{'onboarding': 9},
+      );
       final TourController tour = TourController(storage: storage);
       addTearDown(tour.dispose);
       await tester.pumpWidget(threeStepApp(tour));
@@ -170,8 +177,9 @@ void main() {
     test('trusts the saved index when the length is not known yet', () async {
       // A route-spanning tour reports length 0 until its targets register;
       // clamping to that would silently restart from the first step.
-      final FakeTourStorage storage =
-          FakeTourStorage(indices: <String, int>{'onboarding': 3});
+      final FakeTourStorage storage = FakeTourStorage(
+        indices: <String, int>{'onboarding': 3},
+      );
       final TourController tour = TourController(storage: storage);
       addTearDown(tour.dispose);
 
@@ -191,8 +199,9 @@ void main() {
     });
 
     test('hasProgress answers without starting anything', () async {
-      final FakeTourStorage storage =
-          FakeTourStorage(indices: <String, int>{'onboarding': 1});
+      final FakeTourStorage storage = FakeTourStorage(
+        indices: <String, int>{'onboarding': 1},
+      );
       final TourController tour = TourController(storage: storage);
       addTearDown(tour.dispose);
 
@@ -215,10 +224,12 @@ void main() {
   });
 
   group('in a real tree', () {
-    testWidgets('the resumed step is the one that lights up',
-        (WidgetTester tester) async {
-      final FakeTourStorage storage =
-          FakeTourStorage(indices: <String, int>{'onboarding': 1});
+    testWidgets('the resumed step is the one that lights up', (
+      WidgetTester tester,
+    ) async {
+      final FakeTourStorage storage = FakeTourStorage(
+        indices: <String, int>{'onboarding': 1},
+      );
       final TourController tour = TourController(storage: storage);
       addTearDown(tour.dispose);
 
@@ -234,8 +245,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('an interrupted tour resumes on the next launch',
-        (WidgetTester tester) async {
+    testWidgets('an interrupted tour resumes on the next launch', (
+      WidgetTester tester,
+    ) async {
       final FakeTourStorage storage = FakeTourStorage();
 
       // First run: the user gets to step 2 and the app goes away.
@@ -265,8 +277,9 @@ void main() {
   });
 
   group('beforeShow', () {
-    testWidgets('is awaited before the step appears',
-        (WidgetTester tester) async {
+    testWidgets('is awaited before the step appears', (
+      WidgetTester tester,
+    ) async {
       final Completer<void> gate = Completer<void>();
       final TourController tour = TourController();
       addTearDown(tour.dispose);
@@ -303,8 +316,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('is abandoned when the tour moves on first',
-        (WidgetTester tester) async {
+    testWidgets('is abandoned when the tour moves on first', (
+      WidgetTester tester,
+    ) async {
       final Completer<void> gate = Completer<void>();
       final TourController tour = TourController();
       addTearDown(tour.dispose);

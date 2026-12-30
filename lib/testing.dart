@@ -69,11 +69,9 @@ void resetHintKit() {
 /// storage was consulted rather than only what it answered.
 class FakeTourStorage implements TourStorage {
   /// Creates a storage pre-loaded with [completed] tours and [indices].
-  FakeTourStorage({
-    Set<String>? completed,
-    Map<String, int>? indices,
-  })  : completed = <String>{...?completed},
-        indices = <String, int>{...?indices};
+  FakeTourStorage({Set<String>? completed, Map<String, int>? indices})
+    : completed = <String>{...?completed},
+      indices = <String, int>{...?indices};
 
   /// The tours currently recorded as finished.
   final Set<String> completed;

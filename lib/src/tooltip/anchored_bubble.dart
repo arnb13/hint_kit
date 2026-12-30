@@ -22,8 +22,7 @@ import 'hint_bubble.dart';
 ///
 /// Placement needs the bubble's size, which is only known after it has been
 /// laid out. On the very first frame the bubble is therefore laid out at a
-/// provisional position with the entry animation still at zero, i.e. fully
-/// transparent. [MeasureSize] reports the real size, placement resolves, and
+/// provisional position and not painted at all. [MeasureSize] reports the real size, placement resolves, and
 /// the animation starts. The provisional frame is never visible.
 ///
 /// {@category Advanced}
@@ -40,6 +39,7 @@ class AnchoredHintBubble extends StatefulWidget {
     this.link,
     this.showArrow = true,
     this.onPlacement,
+    this.wrapBubble,
     super.key,
   });
 
@@ -85,11 +85,21 @@ class AnchoredHintBubble extends StatefulWidget {
   /// A spotlight uses this to learn which side the card ended up on.
   final ValueChanged<HintPlacement>? onPlacement;
 
+  /// Wraps the whole bubble, padding included.
+  ///
+  /// For pointer behaviour that has to cover the bubble's body and not only
+  /// what [builder] put in it.
+  final Widget Function(Widget bubble)? wrapBubble;
+
   @override
   State<AnchoredHintBubble> createState() => _AnchoredHintBubbleState();
 }
 
 class _AnchoredHintBubbleState extends State<AnchoredHintBubble> {
+  /// Keeps the content's state when [AnchoredHintBubble.link] comes or goes,
+  /// which changes what the bubble is wrapped in.
+  final GlobalKey _bubbleKey = GlobalKey(debugLabel: 'AnchoredHintBubble');
+
   Size? _bubbleSize;
   HintPlacement? _placement;
 
@@ -195,19 +205,22 @@ class _AnchoredHintBubbleState extends State<AnchoredHintBubble> {
 
     // A card with no caret is the same chrome with a zero-sized arrow, not a
     // second bubble implementation.
-    final ResolvedHintTheme theme =
-        widget.showArrow ? widget.theme : widget.theme.withoutArrow();
+    final ResolvedHintTheme theme = widget.showArrow
+        ? widget.theme
+        : widget.theme.withoutArrow();
 
-    Widget bubble = MeasureSize(
+    Widget bubble = HintBubbleDecoration(
+      side: placement?.side ?? HintSide.bottom,
+      arrowFraction: placement?.arrowFraction ?? 0.5,
+      theme: theme,
+      child: Builder(builder: widget.builder),
+    );
+    bubble = widget.wrapBubble?.call(bubble) ?? bubble;
+    bubble = MeasureSize(
       onChange: _onSizeChanged,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
-        child: HintBubbleDecoration(
-          side: placement?.side ?? HintSide.bottom,
-          arrowFraction: placement?.arrowFraction ?? 0.5,
-          theme: theme,
-          child: Builder(builder: widget.builder),
-        ),
+        child: bubble,
       ),
     );
 
@@ -225,9 +238,14 @@ class _AnchoredHintBubbleState extends State<AnchoredHintBubble> {
       ),
       bubble,
     );
+    bubble = HideUntilPlaced(
+      key: _bubbleKey,
+      hidden: placement == null,
+      child: bubble,
+    );
 
     // Until the size is known the bubble must still be laid out, so it is
-    // parked at the target's top-left with the animation at zero.
+    // parked, unpainted, at the target's top-left.
     final Offset offset = placement == null
         ? widget.targetRect.topLeft
         : placement.bubbleRect.topLeft;

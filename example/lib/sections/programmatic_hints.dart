@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hint_kit/hint_kit.dart';
 
 import '../section_header.dart';
@@ -29,7 +29,8 @@ class _ProgrammaticHintsSectionState extends State<ProgrammaticHintsSection> {
       children: <Widget>[
         const SectionHeader(
           title: 'Programmatic hints',
-          body: 'A HintController opens a bubble from code: a save '
+          body:
+              'A HintController opens a bubble from code: a save '
               'confirmation, a validation failure, a nudge.',
         ),
         Row(
@@ -52,7 +53,8 @@ class _ProgrammaticHintsSectionState extends State<ProgrammaticHintsSection> {
               tour: 'onboarding',
               order: 2,
               title: 'Try it yourself',
-              description: 'This step is passthrough: the scrim lets a real '
+              description:
+                  'This step is passthrough: the scrim lets a real '
                   'tap reach the button. Press it to continue.',
               passthrough: true,
               pulse: true,
