@@ -2,16 +2,12 @@
 
 ## 2.0.0
 
-- **Breaking:** built on [`material_ui`](https://pub.dev/packages/material_ui) instead of the deprecated `package:flutter/material.dart`. `HintThemeData` now goes in `material_ui`'s `ThemeData.extensions`.
-- **Breaking:** requires Flutter 3.47 and Dart 3.13.
-- To migrate, move your app to `material_ui` first (`dart fix --apply --code=migrate_design_widgets`). No hint_kit names changed. Apps still on `package:flutter/material.dart` should stay on 1.x.
-- Fixed tour steps crashing when two swap `order`, when one replaces another in the same rebuild, or when the active one is disabled under reduced motion.
-- Fixed taps reaching the target through a blurred scrim, and taps on a card's padding counting as outside it.
-- Fixed tour shortcuts stealing keys from text fields, from focused card buttons, and while the tour waits for another route.
-- Fixed hints on scaled targets, long presses that closed on release, and queues that stalled when their open hint was removed.
-- Starting a tour while another runs now cancels the first and reports it to `onEnd`.
-- A step card now takes keyboard focus when it opens, except on `passthrough` steps, and gives it back afterwards.
-- `TourStepInfo.side` reports the real side, and `stepTimeout` applies to every step.
+- **Breaking:** built on [`material_ui`](https://pub.dev/packages/material_ui) instead of the deprecated `package:flutter/material.dart`. Requires Flutter 3.47 and Dart 3.13.
+- To migrate, move your app to `material_ui` first (`dart fix --apply --code=migrate_design_widgets`). Otherwise stay on 1.x.
+- Fixed crashes when tour steps or hints are swapped, replaced or disabled in a rebuild.
+- Fixed taps passing through a blurred scrim, and tour shortcuts stealing keys from text fields and buttons.
+- Fixed about 20 smaller tour, hint, queue and beacon bugs.
+- Starting a tour now cancels one already running, and step cards take keyboard focus unless `passthrough`.
 
 ## 1.3.1
 
