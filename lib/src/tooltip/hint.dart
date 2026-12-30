@@ -316,6 +316,10 @@ class _HintState extends State<Hint>
   int? _pointerDownId;
   bool _pointerMoved = false;
   bool _pointerDownSecondary = false;
+
+  /// Whether the press still down has already been spent on a long press, so
+  /// that letting go of it is not also taken for a tap.
+  bool _longPressed = false;
   bool _pointerInTarget = false;
   bool _pointerInBubble = false;
   bool _isShown = false;
@@ -459,6 +463,14 @@ class _HintState extends State<Hint>
           show();
         }
       });
+    } else if (_isShown && !controller.isShown) {
+      // Swapped in while the bubble is up. Its listeners cannot be told
+      // mid-build, but until it knows, its hide() would do nothing.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.controller == controller) {
+          syncHintController(controller, shown: _isShown);
+        }
+      });
     }
   }
 
@@ -468,7 +480,7 @@ class _HintState extends State<Hint>
     }
     controller.removeListener(_onControllerChanged);
     hintRefreshRequests(controller).removeListener(_onRefreshRequested);
-    detachHintController(controller);
+    detachHintController(controller, wasShown: _isShown);
   }
 
   void _onControllerChanged() {
@@ -690,6 +702,8 @@ class _HintState extends State<Hint>
     _pointerDownPosition = event.position;
     _pointerDownId = event.pointer;
     _pointerMoved = false;
+    _longPressed = false;
+    _longPressTimer?.cancel();
     // Which button went down decides which trigger the release belongs to, so
     // a right-click never opens a tap hint and vice versa.
     _pointerDownSecondary = event.buttons & kSecondaryButton != 0;
@@ -699,6 +713,7 @@ class _HintState extends State<Hint>
       // long press, which would break an enabled child.
       _longPressTimer = Timer(kLongPressTimeout, () {
         if (!_pointerMoved && _pointerDownId == event.pointer) {
+          _longPressed = true;
           _toggleFromTrigger(HintTrigger.longPress);
         }
       });
@@ -722,6 +737,7 @@ class _HintState extends State<Hint>
     final bool isTap =
         origin != null &&
         !_pointerMoved &&
+        !_longPressed &&
         event.pointer == _pointerDownId &&
         (event.position - origin).distance <= kTouchSlop;
     _pointerDownPosition = null;
@@ -962,7 +978,8 @@ class _HintState extends State<Hint>
           // A bubble anchored to the cursor is positioned in overlay
           // coordinates on every move, so there is nothing for the compositor
           // to follow.
-          link: _followingPointer ? null : _link,
+          link: _followingPointer || !_tracker.isTranslated ? null : _link,
+          wrapBubble: widget.interactive ? _asPointerTarget : null,
           builder: (BuildContext context) => _buildContent(context, theme),
         ),
       ],
@@ -1017,11 +1034,16 @@ class _HintState extends State<Hint>
   }
 
   /// Applies [Hint.interactive] to the built content.
-  Widget _withPointerBehaviour(Widget content) {
-    if (!widget.interactive) {
+  Widget _withPointerBehaviour(Widget content) => widget.interactive
+      ? content
       // A non-interactive bubble must never eat a pointer: it is decoration.
-      return IgnorePointer(child: content);
-    }
+      : IgnorePointer(child: content);
+
+  /// Makes the whole of an interactive bubble count as inside it.
+  ///
+  /// Around the bubble rather than its content, so that its padding neither
+  /// dismisses it on a tap nor lets that tap through to the page.
+  Widget _asPointerTarget(Widget bubble) {
     return MouseRegion(
       onEnter: (PointerEnterEvent _) {
         _pointerInBubble = true;
@@ -1033,7 +1055,7 @@ class _HintState extends State<Hint>
           _scheduleHoverExit();
         }
       },
-      child: content,
+      child: Listener(behavior: HitTestBehavior.opaque, child: bubble),
     );
   }
 

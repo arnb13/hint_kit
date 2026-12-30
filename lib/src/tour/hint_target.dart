@@ -3,9 +3,12 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/hint_side.dart';
+import '../core/placement.dart';
 import '../core/rect_tracker.dart';
 import '../theme/hint_theme.dart';
 import '../tooltip/anchored_bubble.dart';
@@ -270,6 +273,13 @@ class _HintTargetState extends State<HintTarget>
   /// The previous step's hole, captured as this step became active.
   Rect? _travelFrom;
 
+  /// Counts activations, so a [HintTarget.beforeShow] that finishes after the
+  /// user left and came back is recognised as belonging to the earlier visit.
+  int _activation = 0;
+
+  /// The side the card was last placed on, for [TourStepInfo.side].
+  HintSide _side = HintSide.bottom;
+
   @override
   void initState() {
     super.initState();
@@ -295,7 +305,7 @@ class _HintTargetState extends State<HintTarget>
     if (identical(scope, _scope)) {
       return;
     }
-    _scope?.deregisterTarget(widget.tour, widget.order);
+    _scope?.deregisterTarget(widget.tour, widget.order, _onTourChanged);
     _scope = scope;
     _joinTour(scope);
   }
@@ -315,14 +325,22 @@ class _HintTargetState extends State<HintTarget>
     if (oldWidget.tour != widget.tour ||
         oldWidget.order != widget.order ||
         oldWidget.enabled != widget.enabled) {
-      _scope?.deregisterTarget(oldWidget.tour, oldWidget.order);
       final TourScopeState? scope = _scope;
       if (scope != null) {
+        scope.deregisterTarget(oldWidget.tour, oldWidget.order, _onTourChanged);
+        if (oldWidget.tour != widget.tour || oldWidget.order != widget.order) {
+          scope.forgetTarget(oldWidget.tour, oldWidget.order);
+        }
         _joinTour(scope);
       }
-      // A step that opts out while it is the one on screen must let go of it.
+      // A step that opts out while it is the one on screen must let go of it —
+      // after the frame, since an OverlayPortal cannot be hidden mid-build.
       if (!widget.enabled && _isActive) {
-        _deactivate();
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !widget.enabled && _isActive) {
+            _deactivate();
+          }
+        });
       }
     }
   }
@@ -351,10 +369,11 @@ class _HintTargetState extends State<HintTarget>
   /// moved on meanwhile.
   Future<void> _activate() async {
     _isActive = true;
+    final int activation = ++_activation;
     final Future<void> Function()? before = widget.beforeShow;
     if (before != null) {
       await before();
-      if (!mounted || !_isActive) {
+      if (!mounted || !_isActive || activation != _activation) {
         return;
       }
     }
@@ -541,12 +560,23 @@ class _HintTargetState extends State<HintTarget>
             direction: widget.direction,
             theme: theme,
             animation: _animation,
-            link: _link,
+            link: _tracker.isTranslated ? _link : null,
             showArrow: widget.showArrow,
+            onPlacement: _onPlacement,
+            // The whole card is solid, not just the text on it: a tap on its
+            // padding must not count as a tap on the scrim behind.
+            wrapBubble: (Widget bubble) =>
+                Listener(behavior: HitTestBehavior.opaque, child: bubble),
             builder: (BuildContext context) => _buildCard(context, theme),
           ),
       ],
     );
+  }
+
+  void _onPlacement(HintPlacement placement) {
+    if (mounted && placement.side != _side) {
+      setState(() => _side = placement.side);
+    }
   }
 
   /// [hole] as it looks part-way through the journey from the previous step.
@@ -573,7 +603,7 @@ class _HintTargetState extends State<HintTarget>
       title: widget.title,
       description: widget.description,
       controller: controller,
-      side: HintSide.bottom,
+      side: _side,
       labels: scope.labels,
     );
     final TourStepBuilder? builder = widget.contentBuilder;
@@ -582,8 +612,10 @@ class _HintTargetState extends State<HintTarget>
     // scope down hands focus back to the enclosing scope's previously focused
     // child, which is the restore half — done by the framework rather than by
     // stashing a FocusNode and hoping it is still mounted later.
-    return FocusScope(
-      autofocus: true,
+    return _CardFocusScope(
+      // A passthrough step invites the user to use the page, so it leaves
+      // focus where it is.
+      grabFocus: !widget.passthrough,
       child: FocusTraversalGroup(
         child: builder != null
             ? builder(context, info)
@@ -603,13 +635,53 @@ class _HintTargetState extends State<HintTarget>
 
   @override
   void dispose() {
-    _scope?.deregisterTarget(widget.tour, widget.order);
+    _scope?.deregisterTarget(widget.tour, widget.order, _onTourChanged);
     _tracker.dispose();
     _animation.dispose();
     _pulse.dispose();
     _travel.dispose();
     super.dispose();
   }
+}
+
+/// The focus scope around a step card.
+///
+/// `autofocus` alone is not enough to trap focus: it gives way to whatever the
+/// page had focused already — typically the very button that started the tour.
+class _CardFocusScope extends StatefulWidget {
+  const _CardFocusScope({required this.grabFocus, required this.child});
+
+  final bool grabFocus;
+  final Widget child;
+
+  @override
+  State<_CardFocusScope> createState() => _CardFocusScopeState();
+}
+
+class _CardFocusScopeState extends State<_CardFocusScope> {
+  final FocusScopeNode _node = FocusScopeNode(debugLabel: 'HintTarget card');
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.grabFocus) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_node.hasFocus) {
+          _node.requestFocus();
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FocusScope(node: _node, autofocus: true, child: widget.child);
 }
 
 /// The default tour step card: title, body, progress and controls.
@@ -700,6 +772,18 @@ class _TourButton extends StatelessWidget {
   final ResolvedHintTheme theme;
   final bool emphasised;
 
+  KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
+    final LogicalKeyboardKey key = event.logicalKey;
+    if (event is! KeyDownEvent ||
+        (key != LogicalKeyboardKey.enter &&
+            key != LogicalKeyboardKey.numpadEnter &&
+            key != LogicalKeyboardKey.space)) {
+      return KeyEventResult.ignored;
+    }
+    onPressed();
+    return KeyEventResult.handled;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -707,6 +791,7 @@ class _TourButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onPressed,
         child: Focus(
+          onKeyEvent: _onKeyEvent,
           child: Builder(
             builder: (BuildContext context) {
               final bool focused = Focus.of(context).hasFocus;

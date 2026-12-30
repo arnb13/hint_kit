@@ -96,9 +96,9 @@ abstract class TourStorage {
 ///
 /// {@category Tours}
 class CallbackTourStorage implements TourStorage {
-  /// Creates a storage backed by [_isCompleted] and [_setCompleted].
+  /// Creates a storage backed by `isCompleted` and `setCompleted`.
   ///
-  /// [_lastIndex] and [_saveIndex] are optional: supply both to support
+  /// `lastIndex` and `saveIndex` are optional: supply both to support
   /// [TourController.start] with `resume: true`, or neither to keep tours
   /// starting from the beginning.
   const CallbackTourStorage({
