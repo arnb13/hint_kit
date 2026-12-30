@@ -20,6 +20,9 @@ analyzer:
     strict-raw-types: true
   errors:
     public_member_api_docs: error
+    # 1.x stays on package:flutter/material.dart, which newer SDKs deprecate,
+    # for apps that have not moved to material_ui. 2.x is where that changes.
+    deprecated_member_use: ignore
 
 linter:
   rules:

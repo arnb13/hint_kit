@@ -4,6 +4,8 @@ analyzer:
   errors:
     # The example is documentation: it is read more than it is imported.
     public_member_api_docs: ignore
+    # Deliberate on 1.x; see the package's own analysis_options.yaml.
+    deprecated_member_use: ignore
   exclude:
     - build/**
     - android/**
